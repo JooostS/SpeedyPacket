@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -12,14 +11,21 @@ class DatabaseSeeder extends Seeder
 
     /**
      * Seed the application's database.
+     *
+     * De volgorde telt: statussen en overgangen hebben rollen en provincies nodig.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            RoleSeeder::class,
+            ProvinceSeeder::class,
+            PostcodeRangeSeeder::class,
+            StorageLocationSeeder::class,
+            PriceClassSeeder::class,
+            StatusSeeder::class,
+            StatusTransitionSeeder::class,
+            UserSeeder::class,
+            PackageSeeder::class,
         ]);
     }
 }

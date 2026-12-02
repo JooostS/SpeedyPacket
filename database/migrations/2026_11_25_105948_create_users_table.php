@@ -13,10 +13,23 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->foreignId('role_id')->constrained()->restrictOnDelete();
+            // rayon van de koerier; voor andere rollen leeg
+            $table->foreignId('province_id')->nullable()->constrained()->restrictOnDelete();
+            $table->string('name', 100);
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('phone', 20);
+            $table->string('street', 100);
+            $table->string('house_number', 10);
+            $table->char('postcode', 6);
+            $table->string('city', 60);
+            $table->string('company_name', 100)->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->boolean('must_change_password')->default(false);
+            $table->text('two_factor_secret')->nullable();
+            $table->timestamp('two_factor_confirmed_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
