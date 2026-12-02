@@ -4,6 +4,143 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: Tahoma, Verdana, ui-sans-serif, system-ui, sans-serif;
+
+    /* Herfstpalet SpeedyPacket (huisstijl) */
+    --color-autumn-gold: #F6C26C;
+    --color-warm-orange: #FFA624;
+    --color-mustard: #C8B847;
+    --color-burnt-orange: #CA5B0A;
+    --color-autumn-red: #C53C08;
+    --color-rust-brown: #8F2404;
+
+    /* Ondersteunende tinten uit de schermontwerpen: achtergrond, randen, lopende tekst */
+    --color-cream: #FBF3E2;
+    --color-sand: #D9BC8C;
+    --color-bark: #6B4B3A;
+    --color-blush: #F3BBA3;
+}
+
+/*
+ * Lijsten (class "stack-table") worden op een telefoon een stapel kaartjes: elke rij onder elkaar, met voor elke waarde
+ * de kolomnaam uit data-label. Zo hoeft niemand zijwaarts te scrollen om de status of een actie te vinden.
+ * Vanaf 48rem is het gewoon weer een tabel. Dit staat buiten de Tailwind-lagen, dus het wint van de padding-klassen.
+ */
+@media (max-width: 47.99rem) {
+    .stack-table thead {
+        /* niet zichtbaar, wel voor schermlezers */
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .stack-table,
+    .stack-table tbody,
+    .stack-table tr {
+        display: block;
+    }
+
+    .stack-table tr {
+        padding-block: 0.75rem;
+    }
+
+    .stack-table td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.3rem 1.25rem;
+        text-align: right;
+    }
+
+    .stack-table td::before {
+        content: attr(data-label);
+        flex: none;
+        font-weight: 700;
+        color: var(--color-rust-brown);
+        text-align: left;
+    }
+
+    /* de actielinks hebben geen label en staan rechts; een melding over de hele rij ("Geen pakketten") staat gecentreerd */
+    .stack-table td[data-label=""] {
+        justify-content: flex-end;
+        padding-top: 0.6rem;
+    }
+
+    .stack-table td[data-label=""]::before,
+    .stack-table td[colspan]::before {
+        display: none;
+    }
+
+    .stack-table td[colspan] {
+        display: block;
+        text-align: center;
+    }
+}
+
+/*
+ * Startpagina: een pakketje reist langs de vijf stations van het echte proces en elk station licht even op.
+ * De lus duurt 14 s, 20% per station. Het hele blok is verborgen op een telefoon (hidden md:block in de view).
+ * Bewust ook voor wie "minder beweging" heeft ingesteld: de eigenaar wil de animatie voor iedereen op een groot scherm.
+ * Dit staat buiten de Tailwind-lagen, dus het wint van de utility-klassen.
+ */
+.journey-parcel {
+    animation: journey-ride 14s linear infinite;
+}
+
+.journey-fill {
+    animation: journey-fill 14s linear infinite;
+}
+
+.journey-dot,
+.journey-note {
+    /* --i is het nummer van het station (0 tot en met 4) */
+    animation-duration: 14s;
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+    animation-delay: calc(var(--i) * 2.8s);
+}
+
+.journey-dot {
+    background-color: rgb(255 255 255 / 0.3);
+    animation-name: journey-dot-lit;
+}
+
+.journey-note {
+    opacity: 0;
+    animation-name: journey-note-lit;
+}
+
+@keyframes journey-ride {
+    0% { left: 10%; opacity: 0; }
+    2%, 16% { left: 10%; opacity: 1; }
+    20%, 36% { left: 30%; }
+    40%, 56% { left: 50%; }
+    60%, 76% { left: 70%; }
+    80%, 96% { left: 90%; opacity: 1; }
+    99% { left: 90%; opacity: 0; }
+    100% { left: 10%; opacity: 0; }
+}
+
+@keyframes journey-fill {
+    0%, 16% { width: 0; opacity: 1; }
+    20%, 36% { width: 25%; }
+    40%, 56% { width: 50%; }
+    60%, 76% { width: 75%; }
+    80%, 96% { width: 100%; opacity: 1; }
+    99% { width: 100%; opacity: 0; }
+    100% { width: 0; opacity: 0; }
+}
+
+@keyframes journey-dot-lit {
+    0%, 17% { background-color: var(--color-warm-orange); transform: scale(1.35); }
+    20%, 100% { background-color: rgb(255 255 255 / 0.3); transform: scale(1); }
+}
+
+@keyframes journey-note-lit {
+    0% { opacity: 0; transform: translateY(0.25rem); }
+    4%, 17% { opacity: 1; transform: translateY(0); }
+    20%, 100% { opacity: 0; transform: translateY(0); }
 }
