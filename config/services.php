@@ -28,6 +28,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Verkeersmeldingen voor de koerier (traffic:import); NDW is gratis en vraagt geen sleutel
+    'traffic' => [
+        'ndw_url' => env('NDW_URL', 'https://opendata.ndw.nu/actueel_beeld.xml.gz'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
