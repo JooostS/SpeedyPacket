@@ -18,8 +18,7 @@ class PriceClass extends Model
     }
 
     /**
-     * Het maximumgewicht in kilo's met een decimale komma, bijvoorbeeld "2,5".
-     * Gebruikt door: de views met de prijstabel (voorpagina en beheer).
+     * Maximumgewicht in kilo's met komma ("2,5").
      */
     public function maxWeightInKg(): string
     {
@@ -35,11 +34,7 @@ class PriceClass extends Model
     }
 
     /**
-     * Goedkoopste prijsklasse waar gewicht (gram) en grootste afmeting (cm) in passen.
-     * Geeft null terug als het pakket te zwaar of te groot is.
-     *
-     * Zo werkt het: zoekt de klassen waar het pakket in past en neemt de goedkoopste.
-     * Gebruikt door: PackageService::sizeAndPrice (aanmelden en bewerken) en HomeController (prijscalculator).
+     * De goedkoopste klasse waar gewicht en grootste afmeting in passen, of null als het nergens past.
      */
     public static function forPackage(int $weightInGrams, int $largestDimensionInCm): ?self
     {

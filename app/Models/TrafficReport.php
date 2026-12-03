@@ -43,7 +43,7 @@ class TrafficReport extends Model
     }
 
     /**
-     * De Nederlandse naam van het soort melding, bijvoorbeeld "File". Gebruikt door: view courier/traffic.
+     * Nederlandse naam van het soort melding.
      */
     public function typeLabel(): string
     {
@@ -51,8 +51,7 @@ class TrafficReport extends Model
     }
 
     /**
-     * De kleur van het badge: roze voor wat de route nu blokkeert of gevaarlijk is, goud voor de rest.
-     * Gebruikt door: view courier/traffic.
+     * Kleur van het badge: roze voor ongeval en afsluiting, anders goud.
      */
     public function tone(): string
     {
@@ -60,8 +59,7 @@ class TrafficReport extends Model
     }
 
     /**
-     * Alleen de meldingen in deze provincie. Gebruik: TrafficReport::forProvince($province).
-     * Gebruikt door: TrafficController en StartPageService (startpagina koerier).
+     * Alleen meldingen in deze provincie.
      *
      * @param  Builder<TrafficReport>  $query
      */
@@ -71,8 +69,7 @@ class TrafficReport extends Model
     }
 
     /**
-     * Meldingen die nu gelden: begonnen, niet ouder dan MAX_AGE_DAYS en niet verlopen.
-     * Gebruikt door: currentFor() en StartPageService, altijd samen met forProvince().
+     * Begonnen, niet ouder dan MAX_AGE_DAYS en niet verlopen.
      *
      * @param  Builder<TrafficReport>  $query
      */
@@ -84,8 +81,7 @@ class TrafficReport extends Model
     }
 
     /**
-     * De actuele meldingen in een provincie, het ergste eerst (de volgorde van TYPES), binnen een soort de nieuwste bovenaan.
-     * Gebruikt door: TrafficController en de bezorglijst (DeliveryRoundController::index).
+     * Actuele meldingen in een provincie, ergste eerst (volgorde van TYPES), daarbinnen nieuwste eerst.
      *
      * @return Collection<int, TrafficReport>
      */

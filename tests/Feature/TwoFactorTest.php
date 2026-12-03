@@ -66,6 +66,23 @@ it('shows the secret and eight recovery codes the first time, and stores the sec
         ->and(DB::table('users')->value('two_factor_secret'))->not->toBe($user->two_factor_secret);
 });
 
+it('keeps the same recovery codes when the setup page is opened again', function () {
+    $user = User::factory()->withRole(Role::SENDER)->create();
+
+    $first = $this->actingAs($user)->get('/2fa')->viewData('recoveryCodes');
+    $this->post('/2fa', ['code' => '000000'])->assertSessionHasErrors('code');
+
+    expect($this->get('/2fa')->viewData('recoveryCodes'))->toBe($first);
+});
+
+it('does not show the recovery codes of the previous user in this browser', function () {
+    [$first, $second] = User::factory()->count(2)->withRole(Role::SENDER)->create();
+
+    $codes = $this->actingAs($first)->get('/2fa')->viewData('recoveryCodes');
+
+    expect($this->actingAs($second)->get('/2fa')->viewData('recoveryCodes'))->not->toBe($codes);
+});
+
 it('confirms the setup with a correct first code', function () {
     $user = User::factory()->withRole(Role::SENDER)->create();
     $this->actingAs($user)->get('/2fa');

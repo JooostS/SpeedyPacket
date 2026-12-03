@@ -17,15 +17,12 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * Pakketgegevens in het DC: raadplegen door medewerker en coördinator, bewerken alleen door de coördinator (S-13, S-14).
+ * Pakketten in het DC: medewerker en coördinator bekijken, alleen de coördinator bewerkt.
  */
 class DcPackageController extends Controller
 {
     /**
-     * Zoeken op pakketnummer of plek en filteren op provincie en status (UC-21).
-     *
-     * Zo werkt het: alle pakketten, met per ingevuld zoekveld een extra voorwaarde, 25 per pagina.
-     * Gebruikt door: route GET /dc/pakketten (dc.packages.index), view dc/packages/index.
+     * Zoeken op nummer of opslagplek, filteren op provincie en status (UC-21). Route: GET /dc/pakketten.
      */
     public function index(Request $request): View
     {
@@ -49,8 +46,7 @@ class DcPackageController extends Controller
     }
 
     /**
-     * Alle gegevens en de statusgeschiedenis van één pakket.
-     * Gebruikt door: route GET /dc/pakketten/{package} (dc.packages.show), view dc/packages/show.
+     * Gegevens en statusgeschiedenis van een pakket. Route: GET /dc/pakketten/{package}.
      */
     public function show(Package $package): View
     {
@@ -62,8 +58,7 @@ class DcPackageController extends Controller
     }
 
     /**
-     * Het bewerkformulier voor de DC-coördinator (UC-22), met ook de correctiestappen in de statuskeuze.
-     * Gebruikt door: route GET /dc/pakketten/{package}/bewerken (dc.packages.edit), view dc/packages/edit.
+     * Bewerkformulier, met ook de correctiestappen (UC-22). Route: GET /dc/pakketten/{package}/bewerken.
      */
     public function edit(Request $request, Package $package, StatusService $statusService): View
     {
@@ -78,8 +73,7 @@ class DcPackageController extends Controller
     }
 
     /**
-     * Slaat de wijzigingen van de coördinator op via PackageService::updateDetails.
-     * Gebruikt door: route PUT /dc/pakketten/{package} (dc.packages.update), het formulier van edit().
+     * Slaat de wijzigingen op via PackageService. Route: PUT /dc/pakketten/{package}.
      */
     public function update(UpdatePackageDetailsRequest $request, Package $package, PackageService $packageService): RedirectResponse
     {

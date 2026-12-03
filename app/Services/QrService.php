@@ -9,9 +9,9 @@ use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 
 /**
- * Tekent de QR-code voor op het verzendlabel en de retourbon (TO 5.2). De code bevat alleen een token (BR-01).
+ * Tekent de QR-code voor het verzendlabel en de retourbon. De code bevat alleen een token (BR-01).
  *
- * Gebruikt door: PackageController (labels) en PackageReturnController (retourbon).
+ * Gebruikt door: PackageController en PackageReturnController.
  */
 class QrService
 {
@@ -22,11 +22,8 @@ class QrService
     private const QUIET_ZONE = 4;
 
     /**
-     * De QR-code als data-URI voor <img src="...">. Daardoor staat er geen ruwe HTML in de view.
-     * Foutcorrectie Q (25%): een label raakt op een pakket snel beschadigd of bevuild en moet dan nog scannen.
-     *
-     * Zo werkt het: de bibliotheek BaconQrCode maakt een SVG, die als base64 in een data-URI wordt gezet.
-     * Gebruikt door: PackageController::labels en PackageReturnController::show.
+     * De QR-code als SVG in een data-URI voor <img src="...">, dus zonder ruwe HTML in de view.
+     * Foutcorrectie Q (25%): ook een beschadigd label moet scannen.
      */
     public function dataUri(string $content): string
     {

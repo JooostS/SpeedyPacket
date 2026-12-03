@@ -10,23 +10,18 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Zet afleveradressen op de kaart met de Locatieserver van PDOK (gratis, zonder sleutel). De uitkomst wordt bij het
- * pakket bewaard, dus elk adres wordt hooguit één keer opgezocht.
+ * Zoekt de coördinaten van afleveradressen bij PDOK (gratis, zonder sleutel). De uitkomst wordt bij het
+ * pakket bewaard.
  *
- * Gebruikt door: CourierMapController, vlak voordat de kaart van de koerier wordt getoond.
+ * Gebruikt door: CourierMapController.
  */
 class GeocodingService
 {
     private const URL = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1/free';
 
     /**
-     * Zoekt de pakketten op die nog niet zijn opgezocht. Is PDOK niet bereikbaar, dan blijft het pakket "nog niet
-     * opgezocht" en volgt een nieuwe poging bij de volgende keer, zonder dat de kaart er stuk van gaat.
-     *
-     * Zo werkt het: (1) alleen pakketten zonder geocoded_at, (2) alle adressen tegelijk opvragen bij PDOK op postcode
-     * en huisnummer, (3) lukt dat niet, dan één keer op straat, nummer en plaats, (4) coördinaten en tijdstip
-     * opslaan bij het pakket.
-     * Gebruikt door: CourierMapController.
+     * Alleen adressen die nog niet zijn opgezocht. Eerst allemaal tegelijk op postcode en huisnummer; niets
+     * gevonden, dan op straat en plaats. Bij een storing volgt de volgende keer een nieuwe poging.
      *
      * @param  Collection<int, Package>  $packages
      */
@@ -72,7 +67,7 @@ class GeocodingService
     }
 
     /**
-     * De nauwkeurige zoekopdracht: postcode en huisnummer moeten precies kloppen. Gebruikt door: locate().
+     * De nauwkeurige zoekopdracht: postcode en huisnummer moeten precies kloppen.
      *
      * @return list<string> de zoekopdracht in de vorm van losse "sleutel=waarde"-paren (fq mag meerdere keren)
      */
@@ -91,8 +86,7 @@ class GeocodingService
     }
 
     /**
-     * Tweede poging als de postcode niet bekend is: zoekt op straat, huisnummer en plaats.
-     * Gebruikt door: locate(), alleen als de eerste zoekopdracht niets vond.
+     * Tweede poging op straat, huisnummer en plaats.
      *
      * @return array{float, float}|array{}|false de coördinaten, een lege lijst als er niets is gevonden, false bij een storing
      */
@@ -118,8 +112,7 @@ class GeocodingService
     }
 
     /**
-     * Het huisnummer zonder toevoeging: "4a" en "12-H" zoeken we op 4 en 12.
-     * Gebruikt door: exactQuery() en fallback().
+     * Huisnummer zonder toevoeging: "4a" wordt 4.
      */
     private function houseNumber(Package $package): int
     {
@@ -127,7 +120,7 @@ class GeocodingService
     }
 
     /**
-     * Plakt de zoekparameters achter het adres van PDOK. Gebruikt door: locate() en fallback().
+     * Plakt de zoekparameters achter het adres van PDOK.
      *
      * @param  list<string>  $parameters
      */
@@ -137,8 +130,7 @@ class GeocodingService
     }
 
     /**
-     * Heeft PDOK netjes geantwoord? Bij een storing of time-out is het antwoord geen geldige response.
-     * Gebruikt door: locate().
+     * Is er een geslaagd antwoord? Bij een storing of time-out niet.
      */
     private function answered(mixed $response): bool
     {
@@ -146,7 +138,7 @@ class GeocodingService
     }
 
     /**
-     * Haalt de coördinaten uit het antwoord van PDOK. Gebruikt door: locate() en fallback().
+     * Haalt de coördinaten uit het antwoord van PDOK.
      *
      * @return array{float, float}|null breedtegraad en lengtegraad van het eerste adres, of null als er geen is
      */

@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
- * De facturatie-API (TO 6.1): pakketten ophalen, als uitgelezen en als betaald melden.
+ * De facturatie-API (TO 6.1).
  * Antwoorden: 200 gelukt, 401 token ongeldig, 404 onbekend pakket, 409 al uitgelezen of verkeerde status.
  */
 class BillingController extends Controller
@@ -20,8 +20,7 @@ class BillingController extends Controller
     public function __construct(private BillingService $billing) {}
 
     /**
-     * De afgeleverde pakketten die facturatie nog moet uitlezen.
-     * Gebruikt door: het facturatiesysteem, route GET /api/v1/facturatie/pakketten (billing.index, zie routes/api.php).
+     * Te factureren pakketten. Route: GET /api/v1/facturatie/pakketten.
      */
     public function index(): AnonymousResourceCollection
     {
@@ -29,8 +28,8 @@ class BillingController extends Controller
     }
 
     /**
-     * Facturatie meldt dat het pakket is uitgelezen. Een tweede keer geeft een 409.
-     * Gebruikt door: het facturatiesysteem, route POST /api/v1/facturatie/pakketten/{packageNumber}/uitgelezen (billing.read).
+     * Meldt een pakket als uitgelezen; een tweede keer geeft 409.
+     * Route: POST /api/v1/facturatie/pakketten/{packageNumber}/uitgelezen.
      */
     public function read(Request $request, string $packageNumber): JsonResponse
     {
@@ -50,8 +49,7 @@ class BillingController extends Controller
     }
 
     /**
-     * Facturatie meldt dat de factuur is betaald; het pakket wordt dan afgerond.
-     * Gebruikt door: het facturatiesysteem, route POST /api/v1/facturatie/pakketten/{packageNumber}/betaald (billing.paid).
+     * Meldt betaling; het pakket wordt afgerond. Route: POST /api/v1/facturatie/pakketten/{packageNumber}/betaald.
      */
     public function paid(string $packageNumber): JsonResponse
     {
@@ -71,7 +69,7 @@ class BillingController extends Controller
     }
 
     /**
-     * Zoekt het pakket op nummer, of geeft een JSON-antwoord met status 404. Gebruikt door: read() en paid().
+     * Zoekt het pakket op nummer, anders een 404 als JSON.
      */
     private function packageOr404(string $packageNumber): Package
     {

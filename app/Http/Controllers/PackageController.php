@@ -19,16 +19,12 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * De schermen van de verzender: mijn pakketten, aanmelden, details en labels (S-04 t/m S-06).
+ * De schermen van de verzender: overzicht, aanmelden, details en labels.
  */
 class PackageController extends Controller
 {
     /**
-     * Alleen de eigen pakketten, met zoeken op nummer of ontvanger en filteren op status en bezorgdatum (UC-10).
-     *
-     * Zo werkt het: begint met de pakketten van de ingelogde verzender; elk ingevuld zoekveld voegt een voorwaarde
-     * toe (when). Het resultaat staat per 25 op een pagina.
-     * Gebruikt door: route GET /pakketten (packages.index), view packages/index.
+     * Eigen pakketten, met zoeken en filteren (UC-10). Route: GET /pakketten.
      */
     public function index(Request $request): View
     {
@@ -55,8 +51,7 @@ class PackageController extends Controller
     }
 
     /**
-     * Het formulier om één of meer pakketten aan te melden (UC-04).
-     * Gebruikt door: route GET /pakketten/aanmelden (packages.create), view packages/create.
+     * Formulier om een of meer pakketten aan te melden. Route: GET /pakketten/aanmelden.
      */
     public function create(): View
     {
@@ -67,10 +62,7 @@ class PackageController extends Controller
     }
 
     /**
-     * Slaat de aangemelde pakketten op en stuurt door naar hun labels.
-     *
-     * Zo werkt het: StorePackagesRequest controleert de invoer, PackageService maakt de pakketten.
-     * Gebruikt door: route POST /pakketten (packages.store), het formulier van create().
+     * Meldt de pakketten aan en toont de labels. Route: POST /pakketten.
      */
     public function store(StorePackagesRequest $request, PackageService $packageService): RedirectResponse
     {
@@ -80,11 +72,7 @@ class PackageController extends Controller
     }
 
     /**
-     * Details en statusgeschiedenis van één pakket.
-     *
-     * Zo werkt het: de PackagePolicy (view) laat alleen de verzender van het pakket erbij; de knoppen voor de volgende
-     * status komen uit StatusService::nextStatuses.
-     * Gebruikt door: route GET /pakketten/{package} (packages.show), view packages/show.
+     * Details en geschiedenis; de policy controleert de toegang. Route: GET /pakketten/{package}.
      */
     public function show(Request $request, Package $package, StatusService $statusService): View
     {
@@ -97,10 +85,7 @@ class PackageController extends Controller
     }
 
     /**
-     * De verzender zet zijn pakket op de volgende voorbereidingsstatus (UC-09).
-     *
-     * Zo werkt het: StatusService::set controleert of de overgang mag; zo niet, dan toont het formulier de foutmelding.
-     * Gebruikt door: route POST /pakketten/{package}/status (packages.status), de knop op de detailpagina.
+     * Volgende voorbereidingsstatus (UC-09). Route: POST /pakketten/{package}/status.
      */
     public function updateStatus(UpdatePackageStatusRequest $request, Package $package, StatusService $statusService): RedirectResponse
     {
@@ -116,10 +101,7 @@ class PackageController extends Controller
     }
 
     /**
-     * Labels van de opgegeven pakketten (?pakketten[]=1), of van alle pakketten die nog niet zijn opgehaald.
-     *
-     * Zo werkt het: zoekt de eigen pakketten en laat QrService per pakket een QR-code met alleen het token tekenen.
-     * Gebruikt door: route GET /labels (packages.labels), direct na het aanmelden en via het menu.
+     * Labels met QR-code: van de gekozen pakketten, of van alles wat nog niet is opgehaald. Route: GET /labels.
      */
     public function labels(Request $request, QrService $qr): View
     {

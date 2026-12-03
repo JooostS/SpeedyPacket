@@ -8,16 +8,12 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Het facturatiesysteem identificeert zich met een Bearer-token, zonder 2FA van een persoon (TO 2.2 en 6.1).
- * Zonder geldig token wordt niets geleverd: HTTP 401.
- *
- * Gebruikt door: de routes van de facturatie-API in routes/api.php (geregistreerd in bootstrap/app.php).
+ * Beveiligt de facturatie-API met een Bearer-token in plaats van 2FA (TO 6.1).
  */
 class AuthenticateApiClient
 {
     /**
-     * Zo werkt het: leest het Bearer-token uit de header, zoekt de API-client erbij (alleen de hash staat in de
-     * database), noteert het gebruik en geeft de client door aan de controller. Is het token fout, dan volgt een 401.
+     * Zoekt de client bij het token (alleen de hash staat in de database); fout token geeft 401.
      *
      * @param  Closure(Request): (Response)  $next
      */

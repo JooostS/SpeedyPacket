@@ -7,17 +7,12 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Houdt alle schermen dicht totdat de gebruiker in deze sessie de 2FA heeft doorlopen (BR-09).
- *
- * Gebruikt door: bijna alle routes in routes/web.php, als `two_factor` (alias in bootstrap/app.php).
+ * Houdt schermen dicht tot de 2FA in deze sessie is gelukt (BR-09).
  */
 class EnsureTwoFactorPassed
 {
     /**
-     * Gebruik als `two_factor`, na `auth`. Zonder geslaagde 2FA in deze sessie is geen scherm bereikbaar (TO 2.1).
-     *
-     * Zo werkt het: TwoFactorController zet bij een goede code `two_factor_passed` in de sessie; ontbreekt die, dan
-     * gaat de gebruiker naar /2fa.
+     * Ontbreekt two_factor_passed in de sessie, dan naar /2fa. Gebruik als `two_factor`, na `auth`.
      *
      * @param  Closure(Request): (Response)  $next
      */

@@ -15,16 +15,14 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * Pakketten scannen en handmatig invoeren in het DC (S-11, S-12, UC-17 en UC-18).
- * Het scherm met de camera is ook voor de koerier, voor het ophalen bij de verzender (UC-29).
+ * Scannen en handmatig invoeren (UC-17, UC-18). Scannen doet ook de koerier bij het ophalen (UC-29).
  */
 class ScanController extends Controller
 {
     public function __construct(private StatusService $statusService) {}
 
     /**
-     * Het scanscherm met de camera, plus het resultaat van de vorige scan.
-     * Gebruikt door: route GET /scan (scan), view scan/index (met qr-camera.js).
+     * Scanscherm met het resultaat van de vorige scan. Route: GET /scan.
      */
     public function index(Request $request): View
     {
@@ -32,11 +30,7 @@ class ScanController extends Controller
     }
 
     /**
-     * Het systeem bepaalt zelf de volgende stap uit het statusdiagram (UC-17 stap 3).
-     *
-     * Zo werkt het: zoekt het pakket bij de gescande code, vraagt de toegestane vervolgstappen op en voert de stap uit
-     * als er precies één mogelijk is. Zijn er meer of geen, dan volgt een foutmelding en verandert er niets.
-     * Gebruikt door: route POST /scan (scan.store), na een gelezen QR-code.
+     * Voert de volgende stap uit als er precies één mogelijk is, anders een foutmelding. Route: POST /scan.
      */
     public function scan(ScanPackageRequest $request): RedirectResponse
     {
@@ -58,8 +52,7 @@ class ScanController extends Controller
     }
 
     /**
-     * Zoekt het pakket op ter controle en biedt de toegestane statussen aan (UC-18 stap 2 en 3).
-     * Gebruikt door: route GET /handmatig (manual), view scan/manual; alleen de DC-medewerker en -coördinator.
+     * Pakket opzoeken en de toegestane statussen tonen. Route: GET /handmatig.
      */
     public function manual(Request $request): View
     {
@@ -75,8 +68,7 @@ class ScanController extends Controller
     }
 
     /**
-     * Zet het pakket op de status die de medewerker koos.
-     * Gebruikt door: route POST /handmatig (manual.store), het formulier van manual().
+     * Zet de gekozen status. Route: POST /handmatig.
      */
     public function storeManual(ManualStatusRequest $request): RedirectResponse
     {
@@ -86,8 +78,7 @@ class ScanController extends Controller
     }
 
     /**
-     * Zoekt het pakket bij een pakketnummer, QR-token of retourbon-token; een onbekende code geeft een foutmelding.
-     * Gebruikt door: scan() en storeManual().
+     * Zoekt het pakket op nummer, QR-token of retourbon-token.
      */
     private function packageFor(string $code): Package
     {
@@ -96,8 +87,7 @@ class ScanController extends Controller
     }
 
     /**
-     * Voert de statuswijziging uit en onthoudt het resultaat in de sessie, zodat het scherm daarna kan tonen waar het
-     * pakket neergezet moet worden. Gebruikt door: scan() en storeManual().
+     * Zet de status en onthoudt het resultaat, zodat het scherm toont waar het pakket heen moet.
      */
     private function record(Request $request, Package $package, Status $to, string $method, string $redirectTo): RedirectResponse
     {
@@ -113,7 +103,7 @@ class ScanController extends Controller
     }
 
     /**
-     * Het resultaat van de vorige scan, met rayon en opslagplek om het pakket neer te zetten.
+     * Het resultaat van de vorige scan, met rayon en opslagplek.
      *
      * @return array{package: Package, from: string, to: string}|null
      */

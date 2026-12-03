@@ -14,24 +14,17 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Alle statuswijzigingen lopen hierlangs (TO 3): de overgang wordt gecontroleerd tegen de tabel
- * status_transitions, de nieuwe status wordt opgeslagen en elke wijziging krijgt een regel in status_logs (BR-08).
+ * Elke statuswijziging loopt hierlangs (TO 3): de overgang wordt gecontroleerd in status_transitions
+ * en elke wijziging komt in status_logs (BR-08).
  *
- * Gebruikt door: PackageController en ScanController (verzender, DC en koerier), PackageService (aanmelden en
- * bewerken door de coördinator), DeliveryRoundService (aflevering), PackageReturnService (retour) en BillingService
- * (facturatie-API).
+ * Gebruikt door: PackageController, ScanController en de andere services.
  */
 class StatusService
 {
     /**
-     * Zet een pakket op een nieuwe status.
-     *
-     * Zo werkt het: (1) het pakket wordt vergrendeld, (2) we zoeken de overgang van de huidige naar de nieuwe status
-     * die deze gebruiker mag doen, (3) een correctie heeft een reden nodig, (4) de status wordt opgeslagen, de
-     * opslagplek wordt bijgewerkt en er komt een regel in de statusgeschiedenis. Alles gebeurt in één transactie.
-     *
-     * Gebruikt door: ScanController::scan en PackageController::updateStatus (handmatig of via QR), en door de services
-     * die zelf een status zetten (met $actor = null als het systeem het doet).
+     * Zet een pakket op een nieuwe status, in één transactie.
+     * Stappen: pakket vergrendelen → mag deze gebruiker deze overgang? → bij een correctie is een reden verplicht →
+     * status opslaan, opslagplek bijwerken en loggen.
      *
      * @param  User|null  $actor  de gebruiker, of null als het systeem of de facturatie-API de wijziging doet
      * @param  string  $method  'scan', 'manual' of 'system'
@@ -68,12 +61,8 @@ class StatusService
     }
 
     /**
-     * De statussen die deze gebruiker het pakket nu als gewone stap mag geven (UC-09 stap 1).
+     * De statussen die deze gebruiker nu aan het pakket mag geven (UC-09), voor de keuzelijsten en het scannen.
      * Met $withCorrections ook de terugstappen van de coördinator (UC-20).
-     *
-     * Zo werkt het: dezelfde regels als set(), maar dan als lijst in plaats van een wijziging.
-     * Gebruikt door: de keuzelijst met statussen in ScanController (scan en handmatig), PackageController::show en
-     * DcPackageController::edit (met correcties).
      *
      * @return Collection<int, Status>
      */
@@ -89,11 +78,9 @@ class StatusService
     }
 
     /**
-     * Een pakket krijgt een opslagplek zodra het in het DC komt en geeft die vrij zodra het naar het verzamelpunt,
-     * de koerier of verder gaat (UC-19, BR-05). Een plek bevat één pakket tegelijk.
+     * Een pakket krijgt een opslagplek zodra het in het DC komt en geeft die vrij zodra het verder gaat (UC-19, BR-05).
      *
-     * Zo werkt het: kijkt naar de fase van de nieuwe status en kent een plek toe of maakt hem leeg.
-     * Gebruikt door: set(), na elke statuswijziging.
+     * Gebruikt door: set().
      *
      * @throws StatusTransitionNotAllowed als er in de provincie van het pakket geen plek vrij is
      */
@@ -107,10 +94,9 @@ class StatusService
     }
 
     /**
-     * Staat het pakket in het DC en is zijn provincie veranderd, dan krijgt het een plek in de nieuwe provincie (UC-13 stap 4).
-     * De oude plek komt vrij. Een pakket dat nog niet in het DC is heeft geen plek en krijgt er ook geen.
+     * Nieuwe provincie, nieuwe plek (UC-13). Een pakket zonder plek (nog niet in het DC) krijgt er ook geen.
      *
-     * Gebruikt door: PackageService::updateDelivery, als de ontvanger een adres in een andere provincie kiest.
+     * Gebruikt door: PackageService::updateDelivery.
      *
      * @throws StatusTransitionNotAllowed als er in de nieuwe provincie geen plek vrij is
      */
@@ -125,8 +111,7 @@ class StatusService
     }
 
     /**
-     * Zoekt de eerste vrije opslagplek in de provincie van het pakket en geeft die aan het pakket.
-     * Gebruikt door: syncStorageLocation() en reassignStorageLocation().
+     * Geeft het pakket de eerste vrije plek in zijn provincie.
      *
      * @throws StatusTransitionNotAllowed als er in de provincie van het pakket geen plek vrij is
      */
@@ -145,10 +130,8 @@ class StatusService
     }
 
     /**
-     * De overgangen vanaf de huidige status die deze gebruiker mag uitvoeren.
-     * De beheerder mag alles, de coördinator erft de rechten van de medewerker, het systeem doet de overgangen zonder rol.
-     *
-     * Gebruikt door: set() en nextStatuses(); dit is de plek waar de rechten per rol worden bepaald.
+     * Hier worden de rechten per rol bepaald: de beheerder mag alles, het systeem (geen gebruiker) doet de gewone
+     * overgangen zonder rol, en ieder ander alleen de overgangen van zijn rol.
      *
      * @return Builder<StatusTransition>
      */
@@ -164,8 +147,7 @@ class StatusService
     }
 
     /**
-     * De rollen waarvan de overgangen deze gebruiker mag uitvoeren; een coördinator mag ook alles van een medewerker.
-     * Gebruikt door: transitionsFrom().
+     * Een coördinator mag ook alles wat een DC-medewerker mag.
      *
      * @return list<string>
      */

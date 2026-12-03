@@ -12,19 +12,16 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Het facturatiesysteem leest bezorgde pakketten uit en meldt betalingen (UC-39 t/m UC-41, BR-02).
- * Statuswijzigingen lopen via de StatusService, als wijziging van het systeem.
+ * Facturatie leest bezorgde pakketten uit en meldt betalingen (UC-39 t/m UC-41, BR-02).
  *
- * Gebruikt door: Api\BillingController (de facturatie-API met Bearer-token) en StartPageService (aantal te factureren).
+ * Gebruikt door: Api\BillingController en StartPageService.
  */
 class BillingService
 {
     public function __construct(private StatusService $statusService) {}
 
     /**
-     * De afgeleverde pakketten (bij de klant of bij de buren) die nog niet zijn uitgelezen.
-     * Zo werkt het: pakketten met een afleverstatus en zonder regel in billing_readouts.
-     * Gebruikt door: Api\BillingController::index (GET-lijst voor facturatie).
+     * Afgeleverde pakketten die nog niet zijn uitgelezen.
      *
      * @return Collection<int, Package>
      */
@@ -39,11 +36,8 @@ class BillingService
     }
 
     /**
-     * Legt de uitlezing vast en zet de status op "Uitgelezen door facturatie", in één transactie (UC-40).
-     * Bestaat de uitlezing al, dan geeft de database een unieke-sleutelfout en wordt alles teruggedraaid.
-     *
-     * Zo werkt het: voorkomt dubbele facturatie (BR-02) via de unieke sleutel op package_id in de database.
-     * Gebruikt door: Api\BillingController (uitlezen van een pakket).
+     * Legt de uitlezing vast en zet de status, in één transactie (UC-40). Dubbel factureren kan niet (BR-02):
+     * package_id is uniek in billing_readouts, een tweede poging wordt teruggedraaid.
      *
      * @throws StatusTransitionNotAllowed als het pakket al is uitgelezen of nog niet is afgeleverd
      */
@@ -68,10 +62,7 @@ class BillingService
     }
 
     /**
-     * Rondt het pakket af nadat de factuur is betaald en legt het tijdstip vast (UC-41).
-     *
-     * Zo werkt het: zoekt de uitlezing, zet de status op "Afgerond" en slaat paid_at op.
-     * Gebruikt door: Api\BillingController (betaling melden).
+     * Na betaling: status "Afgerond" en het tijdstip vastleggen (UC-41).
      *
      * @throws StatusTransitionNotAllowed als het pakket niet de status "Uitgelezen door facturatie" heeft
      */

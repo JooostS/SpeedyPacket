@@ -13,10 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ChangeLog extends Model
 {
     /**
-     * Legt van elk gewijzigd veld van $subject de oude en nieuwe waarde vast (BR-08). Roep dit aan vóór save().
-     *
-     * Zo werkt het: Eloquent weet na fill() welke velden anders zijn (getDirty); van elk veld gaat een regel naar record().
-     * Gebruikt door: PackageService (updateDetails en updateDelivery) en UserService::update.
+     * Logt van elk gewijzigd veld de oude en nieuwe waarde (BR-08). Aanroepen vóór save().
      *
      * @param  string  $subjectType  'package' of 'user'
      * @param  list<string>  $except  velden die nooit in het log komen, zoals een wachtwoord
@@ -29,8 +26,7 @@ class ChangeLog extends Model
     }
 
     /**
-     * Legt één wijziging vast, voor wijzigingen die geen kolom van het model zijn (bijvoorbeeld "2FA gereset").
-     * Gebruikt door: recordDirty() en UserService (2FA resetten en deactiveren).
+     * Logt één wijziging, ook als het geen kolom is (bijvoorbeeld "2FA gereset").
      */
     public static function record(string $subjectType, Model $subject, User $actor, string $field, mixed $old, mixed $new): void
     {

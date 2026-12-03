@@ -7,14 +7,12 @@ use App\Models\PriceClass;
 use Illuminate\View\View;
 
 /**
- * De startpagina voor het inloggen, met de openbare prijstabel en een prijscalculator.
+ * De openbare voorpagina met prijstabel en prijscalculator.
  */
 class HomeController extends Controller
 {
     /**
-     * Toont de openbare voorpagina met de prijstabel en, als het formulier is ingevuld, de prijs voor dat pakket.
-     * Zo werkt het: PriceClass::forPackage zoekt de goedkoopste klasse waar het gewicht en de lengte in passen.
-     * Gebruikt door: route GET / (home), view welcome.
+     * Toont de prijstabel en, na invullen, de prijs voor dat pakket. Route: GET /.
      */
     public function __invoke(PriceQuoteRequest $request): View
     {

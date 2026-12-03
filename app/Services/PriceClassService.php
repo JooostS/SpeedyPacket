@@ -8,19 +8,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * De prijstabel beheren (UC-43). Een pakket krijgt de goedkoopste klasse waar het in past (PriceClass::forPackage),
- * dus de klassen moeten netjes op elkaar aansluiten: zwaarder betekent ook groter en duurder.
+ * De prijstabel beheren (UC-43). De klassen moeten op elkaar aansluiten: zwaarder is ook minstens even groot
+ * en duurder.
  *
- * Gebruikt door: Admin\PriceClassController (schermen onder /beheer/prijsklassen).
+ * Gebruikt door: Admin\PriceClassController.
  */
 class PriceClassService
 {
     /**
-     * Maakt een prijsklasse of wijzigt hem (UC-43).
-     *
-     * Zo werkt het: het gewicht gaat van kilo's naar gram, de klasse wordt opgeslagen en daarna wordt de hele tabel
-     * gecontroleerd. Klopt die niet, dan draait de transactie terug en is er niets veranderd.
-     * Gebruikt door: Admin\PriceClassController::store en update.
+     * Slaat een klasse op en controleert daarna de hele tabel; klopt die niet, dan wordt alles teruggedraaid.
      *
      * @param  array{name: string, max_weight_kg: numeric-string|float|int, max_dimension_cm: int|string, price: numeric-string|float|int}  $data
      *
@@ -45,10 +41,7 @@ class PriceClassService
     }
 
     /**
-     * Bestaande pakketten bewaren hun klasse en prijs, dus een klasse in gebruik blijft staan.
-     *
-     * Zo werkt het: weigert te verwijderen als een pakket de klasse gebruikt of als het de laatste klasse is.
-     * Gebruikt door: Admin\PriceClassController::destroy.
+     * Verwijderen kan niet als pakketten de klasse gebruiken of als het de laatste klasse is.
      *
      * @throws ValidationException als de klasse in gebruik is of de laatste klasse is
      */
@@ -66,11 +59,7 @@ class PriceClassService
     }
 
     /**
-     * Van licht naar zwaar mag de maximale afmeting niet krimpen (anders valt een pakket tussen de klassen door)
-     * en moet de prijs stijgen (anders is een zwaardere klasse goedkoper).
-     *
-     * Zo werkt het: loopt alle klassen van licht naar zwaar langs en vergelijkt elke klasse met de vorige.
-     * Gebruikt door: save().
+     * Loopt de klassen van licht naar zwaar langs: de afmeting mag niet krimpen en de prijs moet stijgen.
      *
      * @throws ValidationException
      */
@@ -96,8 +85,7 @@ class PriceClassService
     }
 
     /**
-     * Maximumgewicht van een klasse in kilo's met een komma ("2,5"), voor de foutmeldingen.
-     * Gebruikt door: assertTableIsConsistent().
+     * Maximumgewicht in kilo's met komma ("2,5"), voor de foutmeldingen.
      */
     private function kg(PriceClass $class): string
     {

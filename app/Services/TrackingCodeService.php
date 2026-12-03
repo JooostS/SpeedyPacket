@@ -9,18 +9,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Een nieuwe track-and-tracecode voor een pakket: de oude vervalt en de ontvanger krijgt de nieuwe per e-mail (UC-14, BR-07).
+ * Geeft een pakket een nieuwe trackcode; de oude vervalt en de ontvanger krijgt een e-mail (UC-14, BR-07).
  *
- * Gebruikt door: PackageService, bij het aanmelden van een pakket en bij elke wijziging door de ontvanger.
+ * Gebruikt door: PackageService.
  */
 class TrackingCodeService
 {
     /**
-     * Geeft een nieuwe code uit.
-     *
-     * Zo werkt het: de oude code krijgt een verlooptijd, de nieuwe wordt opgeslagen en de e-mail gaat daarna via de
-     * wachtrij (SendTrackingCodeMail) weg.
-     * Gebruikt door: PackageService::register en updateDelivery.
+     * Oude code laten vervallen, nieuwe opslaan, e-mail via de wachtrij.
      */
     public function issue(Package $package): TrackingCode
     {
@@ -37,7 +33,7 @@ class TrackingCodeService
     }
 
     /**
-     * Een willekeurige code van 12 hoofdletters en cijfers die nog niet bestaat. Gebruikt door: issue().
+     * Unieke code van 12 hoofdletters en cijfers.
      */
     private function newCode(): string
     {

@@ -15,10 +15,8 @@ use Throwable;
 class ImportTraffic extends Command
 {
     /**
-     * Voert de import uit en meldt hoeveel meldingen er zijn bijgewerkt. Bij een fout blijven de oude meldingen staan.
-     *
-     * Zo werkt het: TrafficImportService::import haalt de meldingen op bij de bron (NdwSource) en slaat ze op.
-     * Gebruikt door: de scheduler in routes/console.php (elke 5 minuten), of met de hand via `php artisan traffic:import`.
+     * Importeert het verkeer; bij een fout blijven de oude meldingen staan.
+     * Draait elke 5 minuten via de scheduler, of met de hand: php artisan traffic:import
      */
     public function handle(TrafficImportService $import, TrafficSource $source): int
     {

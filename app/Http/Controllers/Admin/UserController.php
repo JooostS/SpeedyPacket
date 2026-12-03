@@ -15,15 +15,14 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Gebruikersbeheer door de beheerder (S-21, UC-34 t/m UC-37).
+ * Gebruikersbeheer door de beheerder (UC-34 t/m UC-37).
  */
 class UserController extends Controller
 {
     public function __construct(private UserService $users) {}
 
     /**
-     * Alle gebruikers, te zoeken op naam of e-mailadres en te filteren op rol (UC-34).
-     * Gebruikt door: route GET /beheer/gebruikers (admin.users.index), view admin/users/index.
+     * Alle gebruikers, zoeken op naam of e-mail en filteren op rol. Route: GET /beheer/gebruikers.
      */
     public function index(Request $request): View
     {
@@ -41,8 +40,7 @@ class UserController extends Controller
     }
 
     /**
-     * De gegevens van één gebruiker met zijn wijzigingshistorie uit het ChangeLog.
-     * Gebruikt door: route GET /beheer/gebruikers/{user} (admin.users.show), view admin/users/show.
+     * Eén gebruiker met zijn wijzigingshistorie. Route: GET /beheer/gebruikers/{user}.
      */
     public function show(User $user): View
     {
@@ -58,7 +56,7 @@ class UserController extends Controller
     }
 
     /**
-     * Leeg formulier voor een nieuwe gebruiker (UC-35). Gebruikt door: route GET /beheer/gebruikers/nieuw.
+     * Leeg formulier. Route: GET /beheer/gebruikers/nieuw.
      */
     public function create(): View
     {
@@ -66,8 +64,7 @@ class UserController extends Controller
     }
 
     /**
-     * Maakt het account via UserService::create; de gebruiker krijgt een uitnodiging per e-mail.
-     * Gebruikt door: route POST /beheer/gebruikers (admin.users.store).
+     * Maakt het account en mailt de uitnodiging. Route: POST /beheer/gebruikers.
      */
     public function store(SaveUserRequest $request): RedirectResponse
     {
@@ -78,8 +75,7 @@ class UserController extends Controller
     }
 
     /**
-     * Hetzelfde formulier als create(), maar ingevuld met de gegevens van de gebruiker (UC-36).
-     * Gebruikt door: route GET /beheer/gebruikers/{user}/bewerken (admin.users.edit), view admin/users/form.
+     * Ingevuld formulier. Route: GET /beheer/gebruikers/{user}/bewerken.
      */
     public function edit(User $user): View
     {
@@ -87,7 +83,7 @@ class UserController extends Controller
     }
 
     /**
-     * Slaat de wijzigingen op via UserService::update. Gebruikt door: route PUT /beheer/gebruikers/{user}.
+     * Slaat de wijzigingen op. Route: PUT /beheer/gebruikers/{user}.
      */
     public function update(SaveUserRequest $request, User $user): RedirectResponse
     {
@@ -97,8 +93,7 @@ class UserController extends Controller
     }
 
     /**
-     * Wist de 2FA van een gebruiker, bijvoorbeeld bij een kwijte telefoon. Gebruikt door: route POST
-     * /beheer/gebruikers/{user}/2fa-reset (admin.users.two-factor-reset).
+     * Reset de 2FA, bijvoorbeeld bij een kwijte telefoon. Route: POST /beheer/gebruikers/{user}/2fa-reset.
      */
     public function resetTwoFactor(Request $request, User $user): RedirectResponse
     {
@@ -109,8 +104,7 @@ class UserController extends Controller
     }
 
     /**
-     * De bevestigingsvraag voor het deactiveren (UC-37 stap 1).
-     * Gebruikt door: route GET /beheer/gebruikers/{user}/deactiveren (admin.users.deactivate).
+     * Bevestigingsvraag (UC-37). Route: GET /beheer/gebruikers/{user}/deactiveren.
      */
     public function confirmDeactivate(User $user): View
     {
@@ -118,8 +112,7 @@ class UserController extends Controller
     }
 
     /**
-     * Deactiveert het account via UserService::deactivate. Gebruikt door: route POST
-     * /beheer/gebruikers/{user}/deactiveren (admin.users.deactivate.store).
+     * Deactiveert het account. Route: POST /beheer/gebruikers/{user}/deactiveren.
      */
     public function deactivate(Request $request, User $user): RedirectResponse
     {
@@ -129,7 +122,7 @@ class UserController extends Controller
     }
 
     /**
-     * De keuzelijsten (rollen en provincies) voor het gebruikersformulier. Gebruikt door: create() en edit().
+     * Keuzelijsten (rollen en provincies) voor het formulier.
      *
      * @return array{roles: Collection<int, Role>, provinces: Collection<int, Province>}
      */

@@ -9,19 +9,16 @@ use App\Models\TrafficReport;
 use App\Models\User;
 
 /**
- * De gegevens voor het startscherm na het inloggen: per rol een overzicht van wat er nu speelt.
- * Alle cijfers komen uit eenvoudige count()-queries.
+ * De cijfers voor het startscherm, per rol.
  *
- * Gebruikt door: StartController (de pagina /start).
+ * Gebruikt door: StartController.
  */
 class StartPageService
 {
     public function __construct(private BillingService $billing, private DeliveryRoundService $rounds) {}
 
     /**
-     * Kiest de startpagina bij de rol van de gebruiker.
-     * Zo werkt het: een match op de rol geeft de naam van de view en de gegevens uit de juiste functie hieronder.
-     * Gebruikt door: StartController::__invoke.
+     * Kiest op basis van de rol de view en de bijbehorende gegevens.
      *
      * @return array{string, array<string, mixed>} de naam van de view in resources/views/start en zijn gegevens
      */
@@ -37,8 +34,7 @@ class StartPageService
     }
 
     /**
-     * Verzender: aantallen pakketten per fase (voorbereiden, onderweg, afgeleverd, retour) en de 5 nieuwste pakketten.
-     * Gebruikt door: for().
+     * Verzender: aantallen per fase en de 5 nieuwste pakketten.
      */
     private function sender(User $user): array
     {
@@ -57,8 +53,7 @@ class StartPageService
     }
 
     /**
-     * Ontvanger: aantallen, de pakketten onderweg, de pakketten die nog retour mogen en de laatste retouren.
-     * Gebruikt door: for().
+     * Ontvanger: aantallen, pakketten onderweg, wat nog retour mag en de laatste retouren.
      */
     private function recipient(User $user): array
     {
@@ -83,8 +78,7 @@ class StartPageService
     }
 
     /**
-     * DC-medewerker en -coördinator: aantallen per status en per provincie hoeveel opslagplekken bezet zijn.
-     * Gebruikt door: for().
+     * DC: aantallen per status en bezette opslagplekken per provincie.
      */
     private function distributionCenter(): array
     {
@@ -107,8 +101,7 @@ class StartPageService
     }
 
     /**
-     * Koerier: de ronde van vandaag (aantal stops, klaar, volgende stop) en het aantal verkeersmeldingen in zijn rayon.
-     * Gebruikt door: for().
+     * Koerier: de ronde van vandaag en het verkeer in zijn rayon.
      */
     private function courier(User $user): array
     {
@@ -121,7 +114,7 @@ class StartPageService
             'province' => $province,
             'round' => $round,
             // zonder ronde: het aantal pakketten dat vandaag klaarstaat
-            'total' => $round ? $stops->count() : $this->readyForToday($user),
+            'total' => $round ? $stops->count() : $this->rounds->readyPackages($user)->count(),
             'done' => $stops->filter->isCompleted()->count(),
             'next' => $stops->first(fn ($stop) => ! $stop->isCompleted()),
             'traffic' => $reports ? [
@@ -132,21 +125,7 @@ class StartPageService
     }
 
     /**
-     * Het aantal pakketten dat vandaag voor de koerier klaarstaat als hij nog geen ronde heeft gestart.
-     * Gebruikt door: courier().
-     */
-    private function readyForToday(User $courier): int
-    {
-        return Package::query()
-            ->where('province_id', $courier->province_id)
-            ->whereDate('delivery_date', today())
-            ->whereRelation('status', 'code', 'handed_to_delivery_courier')
-            ->count();
-    }
-
-    /**
-     * Beheerder: aantal actieve gebruikers, aantal zonder 2FA en aantal pakketten dat nog gefactureerd moet worden.
-     * Gebruikt door: for().
+     * Beheerder: actieve gebruikers, gebruikers zonder 2FA en nog te factureren pakketten.
      */
     private function admin(): array
     {

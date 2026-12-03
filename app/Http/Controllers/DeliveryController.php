@@ -13,15 +13,14 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * Een pakket afleveren of niet thuis melden bij een stop (S-18, S-19, UC-30 en UC-31).
+ * Afleveren of "niet thuis" bij een stop (UC-30, UC-31).
  */
 class DeliveryController extends Controller
 {
     public function __construct(private DeliveryRoundService $rounds) {}
 
     /**
-     * Het scherm waar de koerier de QR-code van het pakket scant om af te leveren.
-     * Gebruikt door: route GET /koerier/stops/{stop}/afleveren (courier.deliver), view courier/deliver.
+     * Scherm om de QR-code te scannen. Route: GET /koerier/stops/{stop}/afleveren.
      */
     public function create(DeliveryStop $stop): View
     {
@@ -29,7 +28,7 @@ class DeliveryController extends Controller
     }
 
     /**
-     * Rondt de stop af als "Afgeleverd bij klant". Gebruikt door: route POST /koerier/stops/{stop}/afleveren.
+     * Afgeleverd bij de klant. Route: POST /koerier/stops/{stop}/afleveren.
      */
     public function store(ScanPackageRequest $request, DeliveryStop $stop): RedirectResponse
     {
@@ -37,8 +36,7 @@ class DeliveryController extends Controller
     }
 
     /**
-     * Het scherm "Niet thuis": de koerier kiest buren of terug naar het verzamelpunt.
-     * Gebruikt door: route GET /koerier/stops/{stop}/niet-thuis (courier.not-home), view courier/not-home.
+     * Keuze tussen buren of terug naar het verzamelpunt. Route: GET /koerier/stops/{stop}/niet-thuis.
      */
     public function notHome(DeliveryStop $stop): View
     {
@@ -46,8 +44,7 @@ class DeliveryController extends Controller
     }
 
     /**
-     * Rondt de stop af als "Bij de buren" of "Niet thuis, terug naar verzamelpunt", afhankelijk van de keuze.
-     * Gebruikt door: route POST /koerier/stops/{stop}/niet-thuis (courier.not-home.store).
+     * Verwerkt die keuze. Route: POST /koerier/stops/{stop}/niet-thuis.
      */
     public function storeNotHome(NotHomeRequest $request, DeliveryStop $stop): RedirectResponse
     {
@@ -57,11 +54,7 @@ class DeliveryController extends Controller
     }
 
     /**
-     * Legt de afronding van de stop vast en toont daarna de volgende stop (UC-30 stap 5).
-     *
-     * Zo werkt het: DeliveryRoundService::complete controleert de QR-code en zet de status; daarna gaat de koerier naar
-     * de volgende open stop, of terug naar de lijst als er geen meer is.
-     * Gebruikt door: store() en storeNotHome().
+     * Rondt de stop af en gaat naar de volgende open stop, of terug naar de lijst.
      */
     private function complete(ScanPackageRequest $request, DeliveryStop $stop, string $statusCode): RedirectResponse
     {

@@ -7,15 +7,12 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Een gebruiker met een tijdelijk wachtwoord kiest eerst een eigen wachtwoord, na de 2FA (UC-35 stap 4).
- *
- * Gebruikt door: alle webroutes, geregistreerd in bootstrap/app.php.
+ * Dwingt een eigen wachtwoord af na een tijdelijk wachtwoord (UC-35). Geldt voor alle webroutes.
  */
 class EnsurePasswordChanged
 {
     /**
-     * Zo werkt het: heeft de gebruiker een tijdelijk wachtwoord en is de 2FA gelukt, dan gaat elke pagina (behalve het
-     * wachtwoordscherm en uitloggen) naar /wachtwoord-wijzigen.
+     * Na de 2FA gaat elke pagina (behalve wachtwoord wijzigen en uitloggen) naar /wachtwoord-wijzigen.
      *
      * @param  Closure(Request): (Response)  $next
      */

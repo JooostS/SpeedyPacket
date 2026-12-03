@@ -14,15 +14,14 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * Een retour aanmelden en de retourbon tonen (S-09, S-10, UC-15 en UC-16).
+ * Retour aanmelden en de retourbon (UC-15, UC-16).
  */
 class PackageReturnController extends Controller
 {
     public function __construct(private PackageReturnService $returns) {}
 
     /**
-     * Het formulier "Retour aanmelden" met de uiterste retourdatum.
-     * Gebruikt door: route GET /mijn-pakketten/{package}/retour (my-packages.return), view my-packages/return.
+     * Formulier met de uiterste retourdatum. Route: GET /mijn-pakketten/{package}/retour.
      */
     public function create(Package $package): View
     {
@@ -35,8 +34,7 @@ class PackageReturnController extends Controller
     }
 
     /**
-     * Meldt de retour aan via PackageReturnService::create en stuurt door naar de retourbon.
-     * Gebruikt door: route POST /mijn-pakketten/{package}/retour (my-packages.return.store).
+     * Meldt de retour aan en toont de bon. Route: POST /mijn-pakketten/{package}/retour.
      */
     public function store(StorePackageReturnRequest $request, Package $package): RedirectResponse
     {
@@ -51,8 +49,7 @@ class PackageReturnController extends Controller
     }
 
     /**
-     * De retourbon: retouradres van de verzender, ontvanger, pakketnummer, QR-code en uiterste retourdatum (UC-15 stap 4).
-     * Gebruikt door: route GET /mijn-pakketten/{package}/retourbon (my-packages.return-slip), view my-packages/return-slip.
+     * De retourbon met QR-code. Route: GET /mijn-pakketten/{package}/retourbon.
      */
     public function show(Package $package, QrService $qr): View
     {

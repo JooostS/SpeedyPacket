@@ -9,16 +9,13 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * De kaart van de koerier: de stops van vandaag op de kaart, genummerd in de volgorde van de ronde.
+ * De kaart van de koerier met de stops van vandaag.
  */
 class CourierMapController extends Controller
 {
     /**
-     * Toont de kaart met de stops van vandaag.
-     *
-     * Zo werkt het: (1) de ronde en de stops ophalen, (2) GeocodingService zet adressen die nog geen plek hebben op de
-     * kaart, (3) alleen stops met een plek gaan naar de kaart, de rest staat in een lijst eronder.
-     * Gebruikt door: route GET /koerier/kaart (courier.map), view courier/map (met Leaflet).
+     * Stappen: stops ophalen → adressen zonder plek opzoeken (GeocodingService) → stops met een plek op de kaart,
+     * de rest in de lijst eronder. Route: GET /koerier/kaart.
      */
     public function __invoke(Request $request, DeliveryRoundService $rounds, GeocodingService $geocoding): View
     {

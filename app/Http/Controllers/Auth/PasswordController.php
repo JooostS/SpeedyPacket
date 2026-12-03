@@ -10,9 +10,7 @@ use Illuminate\View\View;
 class PasswordController extends Controller
 {
     /**
-     * Het formulier om een nieuw wachtwoord te kiezen. Een gebruiker met een tijdelijk wachtwoord uit de uitnodiging
-     * wordt hierheen gestuurd door de middleware EnsurePasswordChanged.
-     * Gebruikt door: route GET /wachtwoord-wijzigen (password.change), view auth/change-password.
+     * Formulier voor een nieuw wachtwoord; verplicht na een tijdelijk wachtwoord. Route: GET /wachtwoord-wijzigen.
      */
     public function edit(): View
     {
@@ -20,8 +18,7 @@ class PasswordController extends Controller
     }
 
     /**
-     * Slaat het nieuwe wachtwoord op en haalt de verplichting om het te wijzigen weg.
-     * Gebruikt door: route PUT /wachtwoord-wijzigen (password.update).
+     * Slaat het nieuwe wachtwoord op en heft de verplichting op. Route: PUT /wachtwoord-wijzigen.
      */
     public function update(ChangePasswordRequest $request): RedirectResponse
     {

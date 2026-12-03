@@ -7,15 +7,12 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Verkeersinfo voor de koerier: de meldingen in zijn eigen provincie (S-17).
+ * Verkeersinfo voor de koerier.
  */
 class TrafficController extends Controller
 {
     /**
-     * De actieve verkeersmeldingen in de provincie van de koerier, de ernstigste eerst.
-     * Zo werkt het: TrafficReport::currentFor kiest en sorteert de meldingen; de data komt van het commando
-     * traffic:import (TrafficImportService).
-     * Gebruikt door: route GET /koerier/verkeer (traffic), view courier/traffic.
+     * Actuele meldingen in zijn provincie, ernstigste eerst. Route: GET /koerier/verkeer.
      */
     public function index(Request $request): View
     {

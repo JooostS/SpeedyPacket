@@ -12,19 +12,15 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Gebruikersbeheer door de beheerder (UC-35 t/m UC-37). Elke wijziging komt met wie en wanneer in het wijzigingslog.
+ * Gebruikersbeheer door de beheerder (UC-35 t/m UC-37). Wijzigingen komen in het wijzigingslog.
  *
- * Gebruikt door: Admin\UserController (alle schermen onder /beheer/gebruikers).
+ * Gebruikt door: Admin\UserController.
  */
 class UserService
 {
     /**
-     * Maakt het account met een tijdelijk wachtwoord en mailt de uitnodiging. De gebruiker moet bij de
-     * eerste login een eigen wachtwoord kiezen en 2FA koppelen (UC-35 stap 4).
-     *
-     * Zo werkt het: maakt een willekeurig wachtwoord, slaat het account op met must_change_password = true en mailt de
-     * uitnodiging.
-     * Gebruikt door: Admin\UserController::store.
+     * Maakt een account met een tijdelijk wachtwoord en mailt de uitnodiging. Bij de eerste login kiest de
+     * gebruiker een eigen wachtwoord en koppelt 2FA (UC-35).
      *
      * @param  array<string, mixed>  $data  gevalideerde invoer, zie SaveUserRequest
      */
@@ -47,11 +43,7 @@ class UserService
     }
 
     /**
-     * Wijzigt een gebruiker.
-     *
-     * Zo werkt het: de nieuwe waarden worden ingevuld, de eigen rol van de beheerder wordt geweigerd, daarna schrijft
-     * ChangeLog elke verandering weg en wordt de gebruiker opgeslagen.
-     * Gebruikt door: Admin\UserController::update.
+     * Wijzigt een gebruiker en logt elke verandering. De beheerder kan zijn eigen rol niet wijzigen.
      *
      * @param  array<string, mixed>  $data  gevalideerde invoer, zie SaveUserRequest
      *
@@ -72,10 +64,7 @@ class UserService
     }
 
     /**
-     * De gebruiker moet bij de volgende login opnieuw koppelen (UC-36 stap 3) en wordt nu uitgelogd.
-     *
-     * Zo werkt het: wist het geheim en de herstelcodes, logt het in het wijzigingslog en beëindigt de sessies.
-     * Gebruikt door: Admin\UserController::resetTwoFactor (knop "2FA resetten").
+     * Wist de 2FA en herstelcodes en logt de gebruiker uit; bij de volgende login koppelt hij opnieuw (UC-36).
      */
     public function resetTwoFactor(User $user, User $actor): void
     {
@@ -89,10 +78,8 @@ class UserService
     }
 
     /**
-     * Het account kan niet meer inloggen en lopende sessies stoppen; pakketten en logs blijven bewaard (UC-37).
-     *
-     * Zo werkt het: de gebruiker wordt niet verwijderd maar op niet-actief gezet. De laatste beheerder kan dat niet.
-     * Gebruikt door: Admin\UserController::deactivate.
+     * Zet het account op niet-actief in plaats van verwijderen, zodat pakketten en logs bewaard blijven (UC-37).
+     * De laatste beheerder kan niet.
      *
      * @throws ValidationException als dit de laatste beheerder is (UC-37 2a)
      */
@@ -111,9 +98,7 @@ class UserService
     }
 
     /**
-     * Wist de sessies van de gebruiker, zodat hij opnieuw moet inloggen.
-     * Zo werkt het: een nieuw remember_token en alle sessie-rijen van de gebruiker in de database verwijderen.
-     * Gebruikt door: resetTwoFactor() en deactivate().
+     * Logt de gebruiker overal uit: nieuw remember_token en sessies uit de database wissen.
      */
     private function endSessions(User $user): void
     {
@@ -125,8 +110,7 @@ class UserService
     }
 
     /**
-     * De velden van het formulier als kolommen. Het rayon hoort alleen bij een koerier en de bedrijfsnaam alleen bij een verzender.
-     * Gebruikt door: create() en update().
+     * Formuliervelden naar kolommen. Rayon alleen bij een koerier, bedrijfsnaam alleen bij een verzender.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>

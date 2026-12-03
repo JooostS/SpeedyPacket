@@ -13,10 +13,8 @@ use Illuminate\Support\Str;
 class CreateApiClient extends Command
 {
     /**
-     * Maakt een systeem (zoals Facturatie) aan dat de API mag gebruiken.
-     *
-     * Zo werkt het: maakt een willekeurig token, slaat alleen de hash op en toont het token één keer.
-     * Gebruikt door: de beheerder met de hand, via `php artisan api-client:create Facturatie`.
+     * Maakt een API-client en toont het token één keer; alleen de hash wordt opgeslagen.
+     * Gebruik: php artisan api-client:create Facturatie
      */
     public function handle(): int
     {

@@ -11,8 +11,7 @@ use Illuminate\Support\Facades\Auth;
 class LoginController extends Controller
 {
     /**
-     * Logt de gebruiker in en stuurt door naar het 2FA-scherm. Pas daarna zijn de andere pagina's bereikbaar.
-     * Gebruikt door: route POST /inloggen (login.store), het inlogformulier.
+     * Logt in en stuurt door naar de 2FA. Route: POST /inloggen.
      */
     public function store(LoginRequest $request): RedirectResponse
     {
@@ -25,7 +24,7 @@ class LoginController extends Controller
     }
 
     /**
-     * Logt uit en maakt de sessie ongeldig. Gebruikt door: route POST /uitloggen (logout), de knop in het menu.
+     * Logt uit en maakt de sessie ongeldig. Route: POST /uitloggen.
      */
     public function destroy(Request $request): RedirectResponse
     {

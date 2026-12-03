@@ -40,8 +40,7 @@ class Package extends Model
     }
 
     /**
-     * Staat het afleveradres op de kaart? Zonder dat is het adres onbekend of nog niet opgezocht.
-     * Gebruikt door: CourierMapController, om te bepalen welke stops op de kaart komen.
+     * Heeft het adres coördinaten? Alleen dan komt de stop op de kaart.
      */
     public function hasLocation(): bool
     {
@@ -139,8 +138,7 @@ class Package extends Model
     }
 
     /**
-     * Is het pakket afgeleverd, bij de klant of bij de buren (ook als facturatie het al heeft uitgelezen)?
-     * Gebruikt door: deliveredAt() en daarmee de retourtermijn.
+     * Afgeleverd bij klant of buren, ook als facturatie al verder is.
      */
     public function isDelivered(): bool
     {
@@ -148,11 +146,7 @@ class Package extends Model
     }
 
     /**
-     * De ontvanger wijzigt datum en adres tot het pakket bij de bezorgkoerier is (UC-13 1a).
-     * Na "Niet thuis" mag hij een nieuwe datum kiezen (UC-31 stap 5).
-     *
-     * Zo werkt het: vergelijkt de volgorde (sort_order) van de huidige status met "Bij bezorgkoerier".
-     * Gebruikt door: PackageService::updateDelivery en de knop "Wijzigen" in de views van de ontvanger.
+     * De ontvanger mag wijzigen tot het pakket bij de bezorgkoerier is, en weer na "Niet thuis" (UC-13, UC-31).
      */
     public function canRecipientEdit(): bool
     {
@@ -161,9 +155,7 @@ class Package extends Model
     }
 
     /**
-     * Het moment van de laatste aflevering; null als het pakket niet is afgeleverd.
-     * Zo werkt het: zoekt in de statusgeschiedenis de laatste regel met een afleverstatus.
-     * Gebruikt door: returnDeadline() en de retourbon (PackageReturnController::show).
+     * Moment van de laatste aflevering uit de statusgeschiedenis, of null.
      */
     public function deliveredAt(): ?Carbon
     {
@@ -179,9 +171,7 @@ class Package extends Model
     }
 
     /**
-     * De laatste dag waarop het pakket retour mag (BR-03); null als het pakket niet is afgeleverd.
-     * Zo werkt het: de afleverdag plus 30 dagen (PackageReturn::TERM_DAYS).
-     * Gebruikt door: PackageReturnService::create, PackageReturnController::create en StartPageService (ontvanger).
+     * Uiterste retourdag: afleverdag plus 30 dagen (BR-03), of null.
      */
     public function returnDeadline(): ?Carbon
     {
@@ -189,9 +179,7 @@ class Package extends Model
     }
 
     /**
-     * De pakketten van een ontvanger: die waarvan het e-mailadres van de ontvanger gelijk is aan dat van zijn account.
-     * Gebruik: Package::forRecipient($user).
-     * Gebruikt door: RecipientPackageController, PackagePolicy en StartPageService.
+     * Pakketten van een ontvanger: hetzelfde e-mailadres als zijn account.
      *
      * @param  Builder<Package>  $query
      */
@@ -201,8 +189,7 @@ class Package extends Model
     }
 
     /**
-     * Pakketten die nog bij de verzender zijn.
-     * Gebruikt door: StartPageService (startpagina verzender).
+     * Nog bij de verzender.
      *
      * @param  Builder<Package>  $query
      */
@@ -212,8 +199,7 @@ class Package extends Model
     }
 
     /**
-     * Pakketten die zijn afgeleverd, ook als ze al zijn uitgelezen of afgerond door facturatie.
-     * Gebruikt door: StartPageService (verzender en ontvanger).
+     * Afgeleverd, ook als al gefactureerd.
      *
      * @param  Builder<Package>  $query
      */
@@ -223,8 +209,7 @@ class Package extends Model
     }
 
     /**
-     * Pakketten in de retourstroom.
-     * Gebruikt door: StartPageService (verzender en ontvanger).
+     * In de retourstroom.
      *
      * @param  Builder<Package>  $query
      */
@@ -234,9 +219,7 @@ class Package extends Model
     }
 
     /**
-     * Pakketten die nog onderweg zijn naar de ontvanger: niet afgeleverd en niet retour. Dit zijn ook de pakketten
-     * die nog bij de verzender staan.
-     * Gebruikt door: StartPageService (verzender en ontvanger).
+     * Niet afgeleverd en niet retour (dus ook nog bij de verzender).
      *
      * @param  Builder<Package>  $query
      */
@@ -246,8 +229,7 @@ class Package extends Model
     }
 
     /**
-     * Zoek een pakket op pakketnummer ("SP-000123") of QR-token. Altijd met parameters, nooit in de query geplakt.
-     * Gebruikt door: ScanController (scannen en handmatig invoeren).
+     * Zoekt op pakketnummer, QR-token of retourbon-token (UC-23). Met parameters, dus geen SQL-injectie.
      */
     public static function findByCode(string $code): ?self
     {
@@ -260,8 +242,7 @@ class Package extends Model
     }
 
     /**
-     * Hoort deze gescande code (pakketnummer of QR-token) bij dit pakket? De koerier controleert hiermee het adres.
-     * Gebruikt door: DeliveryRoundService::complete, bij het afleveren.
+     * Hoort de gescande code bij dit pakket? Controle bij het afleveren.
      */
     public function matchesCode(string $code): bool
     {
@@ -269,8 +250,7 @@ class Package extends Model
     }
 
     /**
-     * Het afleveradres op één regel, bijvoorbeeld "Dorpsstraat 4, 2801 AB Gouda".
-     * Gebruikt door: de views van de koerier, de DC-schermen en de e-mail met de trackcode.
+     * Afleveradres op één regel, bijvoorbeeld "Dorpsstraat 4, 2801 AB Gouda".
      */
     public function deliveryAddress(): string
     {
@@ -286,8 +266,7 @@ class Package extends Model
     }
 
     /**
-     * Gewicht in kilo's met een decimale komma, bijvoorbeeld "2,4".
-     * De database bewaart gram; dit is alleen voor het tonen. Gebruikt door: de views met pakketgegevens.
+     * Gewicht in kilo's met komma ("2,4"); de database bewaart gram.
      */
     public function weightInKg(): string
     {

@@ -158,6 +158,16 @@ it('shows a courier the packages ready for today without starting the round', fu
     expect(DeliveryRound::count())->toBe(0);
 });
 
+it('counts overdue packages for a courier, just like the delivery list does', function () {
+    $courier = startAs(Role::COURIER, ['province_id' => Province::firstWhere('code', 'UT')->id]);
+
+    foreach ([today()->subDay(), today(), today()->addDay()] as $date) {
+        Package::factory()->withStatus('handed_to_delivery_courier')->create(['province_id' => $courier->province_id, 'delivery_date' => $date]);
+    }
+
+    $this->get('/start')->assertViewHas('total', 2);
+});
+
 it('shows a courier the progress of a running round, the next stop and the traffic', function () {
     $courier = startAs(Role::COURIER, ['province_id' => Province::firstWhere('code', 'UT')->id]);
     $round = DeliveryRound::create(['courier_id' => $courier->id, 'round_date' => today(), 'started_at' => now()]);

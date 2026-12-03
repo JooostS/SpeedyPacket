@@ -10,14 +10,14 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 /**
- * De prijstabel beheren (UC-43), met hetzelfde lijst-en-formulierpatroon als het gebruikersbeheer.
+ * Beheer van de prijstabel (UC-43).
  */
 class PriceClassController extends Controller
 {
     public function __construct(private PriceClassService $priceClasses) {}
 
     /**
-     * De prijstabel met het aantal pakketten per klasse. Gebruikt door: route GET /beheer/prijsklassen.
+     * Prijstabel met het aantal pakketten per klasse. Route: GET /beheer/prijsklassen.
      */
     public function index(): View
     {
@@ -25,7 +25,7 @@ class PriceClassController extends Controller
     }
 
     /**
-     * Leeg formulier voor een nieuwe klasse. Gebruikt door: route GET /beheer/prijsklassen/nieuw.
+     * Leeg formulier. Route: GET /beheer/prijsklassen/nieuw.
      */
     public function create(): View
     {
@@ -33,7 +33,7 @@ class PriceClassController extends Controller
     }
 
     /**
-     * Voegt de klasse toe via PriceClassService::save. Gebruikt door: route POST /beheer/prijsklassen.
+     * Voegt een klasse toe. Route: POST /beheer/prijsklassen.
      */
     public function store(SavePriceClassRequest $request): RedirectResponse
     {
@@ -43,7 +43,7 @@ class PriceClassController extends Controller
     }
 
     /**
-     * Hetzelfde formulier, ingevuld met een bestaande klasse. Gebruikt door: route GET /beheer/prijsklassen/{priceClass}/bewerken.
+     * Ingevuld formulier. Route: GET /beheer/prijsklassen/{priceClass}/bewerken.
      */
     public function edit(PriceClass $priceClass): View
     {
@@ -51,8 +51,7 @@ class PriceClassController extends Controller
     }
 
     /**
-     * Wijzigt de klasse via PriceClassService::save. Bestaande pakketten houden hun oude prijs.
-     * Gebruikt door: route PUT /beheer/prijsklassen/{priceClass}.
+     * Wijzigt een klasse; bestaande pakketten houden hun prijs. Route: PUT /beheer/prijsklassen/{priceClass}.
      */
     public function update(SavePriceClassRequest $request, PriceClass $priceClass): RedirectResponse
     {
@@ -62,8 +61,7 @@ class PriceClassController extends Controller
     }
 
     /**
-     * Verwijdert de klasse via PriceClassService::delete, tenzij er pakketten aan hangen.
-     * Gebruikt door: route DELETE /beheer/prijsklassen/{priceClass}.
+     * Verwijdert een klasse die niet in gebruik is. Route: DELETE /beheer/prijsklassen/{priceClass}.
      */
     public function destroy(PriceClass $priceClass): RedirectResponse
     {

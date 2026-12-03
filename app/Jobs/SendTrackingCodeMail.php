@@ -10,10 +10,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Verstuurt de track-and-tracecode en legt het verzendtijdstip vast (UC-14 stap 2 en 3).
- * Het is een wachtrijtaak: de pagina wacht niet op de e-mail en bij een fout probeert Laravel het opnieuw.
- *
- * Gebruikt door: TrackingCodeService::issue, direct nadat een nieuwe code is opgeslagen.
+ * Wachtrijtaak die de trackcode mailt (UC-14), zodat de pagina niet op de e-mail wacht.
  */
 class SendTrackingCodeMail implements ShouldQueue
 {
@@ -35,8 +32,7 @@ class SendTrackingCodeMail implements ShouldQueue
     }
 
     /**
-     * Zo werkt het: controleert of de code nog geldig is, mailt hem naar de ontvanger van het pakket en legt sent_at vast.
-     * Wordt aangeroepen door de queue worker, niet door code van ons.
+     * Verstuurt de code als die nog geldig is en legt sent_at vast. De queue worker roept dit aan.
      */
     public function handle(): void
     {

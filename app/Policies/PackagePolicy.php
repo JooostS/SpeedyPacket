@@ -7,17 +7,12 @@ use App\Models\Role;
 use App\Models\User;
 
 /**
- * Een verzender ziet uitsluitend zijn eigen pakketten en een ontvanger uitsluitend de zijne (BR-10).
- * Het DC raadpleegt alle pakketten. De beheerder mag alles via Gate::before.
- *
- * Gebruikt door: Gate::authorize('view' of 'update', $package) in PackageController, RecipientPackageController,
- * DcPackageController en PackageReturnController.
+ * Wie welk pakket mag zien en bewerken (BR-10). De beheerder mag alles via Gate::before.
  */
 class PackagePolicy
 {
     /**
-     * Mag deze gebruiker dit pakket zien? Ja als hij de verzender is, bij het DC werkt, of de ontvanger is
-     * (zijn e-mailadres staat op het pakket).
+     * Zien: de eigen verzender, de eigen ontvanger (zelfde e-mailadres) en het DC.
      */
     public function view(User $user, Package $package): bool
     {
@@ -27,8 +22,7 @@ class PackagePolicy
     }
 
     /**
-     * Gegevens bewerken (behalve bezorgdatum en adres) mag alleen de DC-coördinator (BR-06).
-     * Gebruikt door: DcPackageController::edit en update.
+     * Bewerken: alleen de DC-coördinator (BR-06).
      */
     public function update(User $user, Package $package): bool
     {

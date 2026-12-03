@@ -44,8 +44,7 @@ class DeliveryRound extends Model
     }
 
     /**
-     * Loopt de ronde nog? Dat is zo zolang hij niet is afgerond.
-     * Gebruikt door: DeliveryRoundService (nieuwe stops toevoegen, locatie bewaren) en de view courier/index.
+     * De ronde loopt zolang hij niet is afgerond.
      */
     public function isActive(): bool
     {
@@ -53,8 +52,7 @@ class DeliveryRound extends Model
     }
 
     /**
-     * De eerstvolgende stop die nog bezorgd moet worden.
-     * Gebruikt door: DeliveryController::complete, om na een aflevering door te gaan naar de volgende stop.
+     * De volgende stop die nog niet is afgerond.
      */
     public function nextOpenStop(): ?DeliveryStop
     {

@@ -8,11 +8,10 @@ use App\Services\Traffic\TrafficSource;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Haalt de meldingen van een bron op en zet ze in traffic_reports (TO 6.2): bijwerken op (bron, eigen id),
- * koppelen aan een provincie, en weghalen wat de bron niet meer geeft of wat is verlopen.
- * Mislukt het ophalen, dan gooit fetch() een fout vóór er iets verandert, en blijven de oude meldingen staan.
+ * Zet de meldingen van een bron in traffic_reports (TO 6.2).
+ * Mislukt het ophalen, dan verandert er niets.
  *
- * Gebruikt door: het commando traffic:import (ImportTraffic), dat elke 5 minuten draait (routes/console.php).
+ * Gebruikt door: het commando traffic:import, elke 5 minuten.
  */
 class TrafficImportService
 {
@@ -36,12 +35,8 @@ class TrafficImportService
     private const MAX_DISTANCE = 0.7;
 
     /**
-     * Haalt de meldingen op en werkt de tabel traffic_reports bij.
-     *
-     * Zo werkt het: (1) meldingen ophalen bij de bron, (2) verlopen of nog niet geldige meldingen overslaan,
-     * (3) bij elke melding de provincie zoeken, (4) alles opslaan (upsert: bestaat een melding al, dan wordt hij
-     * bijgewerkt), (5) meldingen die de bron niet meer geeft verwijderen.
-     * Gebruikt door: ImportTraffic::handle.
+     * Stappen: ophalen → alleen meldingen die nu gelden → provincie bepalen → opslaan of bijwerken (upsert) →
+     * verwijderen wat de bron niet meer geeft.
      *
      * @return int het aantal meldingen dat nu geldt
      */
@@ -81,12 +76,8 @@ class TrafficImportService
     }
 
     /**
-     * De provincie waarvan het midden het dichtst bij het punt ligt. Een punt verder dan MAX_DISTANCE
-     * van alle middens, zoals op zee of in het buitenland, hoort bij geen provincie.
-     *
-     * Zo werkt het: rekent de afstand uit tot het midden van elke provincie (stelling van Pythagoras) en kiest de
-     * kleinste. Dit is een benadering: vlak bij een provinciegrens kan de uitkomst afwijken.
-     * Gebruikt door: import().
+     * De provincie waarvan het midden het dichtst bij het punt ligt, of null als alles te ver is (zee, buitenland).
+     * Dit is een benadering: vlak bij een grens kan het afwijken.
      */
     public function provinceCode(?float $latitude, ?float $longitude): ?string
     {

@@ -9,17 +9,12 @@ use App\Services\StartPageService;
 use Illuminate\View\View;
 
 /**
- * Het scherm na het inloggen: per rol een overzicht van de eigen pakketten, taken en snelkoppelingen.
- * De beheerder en de DC-coördinator zien daaronder ook de prestaties van een gekozen periode (UC-42).
+ * Het startscherm na het inloggen, per rol.
  */
 class StartController extends Controller
 {
     /**
-     * Toont de startpagina die bij de rol hoort.
-     *
-     * Zo werkt het: StartPageService geeft de view en de gegevens voor de rol. Voor de beheerder en de coördinator
-     * komen de cijfers van DashboardService daarbij.
-     * Gebruikt door: route GET /start (start), waar elke gebruiker na de 2FA terechtkomt.
+     * Gegevens komen van StartPageService; beheerder en coördinator krijgen ook de cijfers (UC-42). Route: GET /start.
      */
     public function __invoke(DashboardRequest $request, StartPageService $start, DashboardService $dashboard): View
     {

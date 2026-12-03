@@ -17,20 +17,19 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * De schermen van de ontvanger: zijn pakketten, volgen en datum of adres wijzigen (S-07, S-08, UC-11 en UC-13).
+ * De schermen van de ontvanger: overzicht, volgen en wijzigen (UC-11, UC-13).
  */
 class RecipientPackageController extends Controller
 {
     /**
-     * De stappen die de ontvanger in de tijdlijn ziet; de tussenliggende statussen laten we weg.
+     * De stappen in de tijdlijn van de ontvanger; tussenstatussen laten we weg.
      */
     private const MILESTONES = ['registered_at_sender', 'ready_at_dc', 'handed_to_delivery_courier', 'delivered_to_customer'];
 
     public function __construct(private PackageService $packages) {}
 
     /**
-     * Alle pakketten voor deze ontvanger: pakketten waarvan het e-mailadres van de ontvanger gelijk is aan het zijne.
-     * Gebruikt door: route GET /mijn-pakketten (my-packages.index), view my-packages/index.
+     * Pakketten met het e-mailadres van de ontvanger. Route: GET /mijn-pakketten.
      */
     public function index(Request $request): View
     {
@@ -44,8 +43,7 @@ class RecipientPackageController extends Controller
     }
 
     /**
-     * Volgen van één pakket met een tijdlijn van de belangrijkste stappen.
-     * Gebruikt door: route GET /mijn-pakketten/{package} (my-packages.show), view my-packages/show.
+     * Een pakket volgen met tijdlijn. Route: GET /mijn-pakketten/{package}.
      */
     public function show(Package $package): View
     {
@@ -58,10 +56,7 @@ class RecipientPackageController extends Controller
     }
 
     /**
-     * Zoekt een pakket op zijn track-and-tracecode. Een vervallen code verwijst naar de laatste code (UC-11 1a).
-     *
-     * Zo werkt het: de code moet bij een pakket van deze ontvanger horen en nog geldig zijn, anders volgt een melding.
-     * Gebruikt door: route POST /mijn-pakketten/code (my-packages.code), het invoerveld op de lijst.
+     * Zoekt op trackcode; die moet van deze ontvanger en nog geldig zijn. Route: POST /mijn-pakketten/code.
      */
     public function trackingCode(TrackingCodeRequest $request): RedirectResponse
     {
@@ -79,8 +74,7 @@ class RecipientPackageController extends Controller
     }
 
     /**
-     * Het formulier om bezorgdatum en adres te wijzigen (UC-13).
-     * Gebruikt door: route GET /mijn-pakketten/{package}/wijzigen (my-packages.edit), view my-packages/edit.
+     * Formulier voor datum en adres. Route: GET /mijn-pakketten/{package}/wijzigen.
      */
     public function edit(Package $package): View
     {
@@ -90,8 +84,7 @@ class RecipientPackageController extends Controller
     }
 
     /**
-     * Slaat de wijziging op via PackageService::updateDelivery en meldt of er iets is veranderd.
-     * Gebruikt door: route PUT /mijn-pakketten/{package} (my-packages.update), het formulier van edit().
+     * Slaat de wijziging op. Route: PUT /mijn-pakketten/{package}.
      */
     public function update(UpdateDeliveryRequest $request, Package $package): RedirectResponse
     {

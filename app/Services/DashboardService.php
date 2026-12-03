@@ -9,19 +9,15 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * De cijfers voor het dashboard (UC-42): pakketten per dag, afleversnelheid en breuk.
+ * De cijfers van het dashboard (UC-42): pakketten per dag, afleversnelheid en breuk.
  *
- * Gebruikt door: StartController, voor het overzicht van de beheerder.
+ * Gebruikt door: StartController (beheerder en DC-coördinator).
  */
 class DashboardService
 {
     /**
-     * De cijfers over een periode.
-     *
-     * Zo werkt het: (1) per dag tellen hoeveel pakketten zijn aangemeld, (2) de eerste aflevering per pakket in de
-     * periode zoeken, (3) de gemiddelde tijd tussen aanmelden en afleveren uitrekenen, (4) het percentage retouren
-     * met reden "beschadigd" bepalen.
-     * Gebruikt door: StartController::__invoke.
+     * Over de gekozen periode: aanmeldingen per dag, gemiddelde tijd van aanmelden tot eerste aflevering en het
+     * percentage retouren met reden "beschadigd".
      *
      * @return array{perDay: Collection<string, int>, total: int, delivered: int, averageDeliveryMinutes: ?int, damagedReturns: int, breakagePercentage: ?float}
      */

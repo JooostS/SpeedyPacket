@@ -8,16 +8,12 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Laat een pagina alleen zien aan gebruikers met een van de genoemde rollen; anderen krijgen een 403.
- *
- * Gebruikt door: routes/web.php, bijvoorbeeld role:sender voor de pakketschermen (alias in bootstrap/app.php).
+ * Laat alleen bepaalde rollen toe, anders 403.
  */
 class EnsureUserHasRole
 {
     /**
-     * Gebruik als `role:courier,dc_employee`. De beheerder mag overal bij (PvE: "alles").
-     *
-     * Zo werkt het: kijkt of de rol van de gebruiker in de lijst staat (of beheerder is); zo niet, dan volgt een 403.
+     * Gebruik als `role:courier,dc_employee`. De beheerder mag altijd.
      *
      * @param  Closure(Request): (Response)  $next
      */

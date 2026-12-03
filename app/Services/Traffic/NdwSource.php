@@ -9,10 +9,9 @@ use RuntimeException;
 use SimpleXMLElement;
 
 /**
- * Het actuele verkeersbeeld van NDW (opendata.ndw.nu, gratis en zonder sleutel): een DATEX II-bestand in XML,
- * gzip, dat elke paar minuten wordt ververst. Het bevat afsluitingen, ongevallen, files, obstakels en werkzaamheden.
+ * Haalt het verkeer op bij NDW (opendata.ndw.nu, gratis en zonder sleutel): een gezipt XML-bestand (DATEX II).
  *
- * Gebruikt door: TrafficImportService (via de interface TrafficSource, gekoppeld in AppServiceProvider).
+ * Gebruikt door: TrafficImportService, via de interface TrafficSource.
  */
 class NdwSource implements TrafficSource
 {
@@ -46,7 +45,7 @@ class NdwSource implements TrafficSource
     ];
 
     /**
-     * De naam van deze bron, zoals die in traffic_reports.source komt. Gebruikt door: TrafficImportService.
+     * Naam van de bron, zoals die in traffic_reports.source komt.
      */
     public function name(): string
     {
@@ -54,12 +53,8 @@ class NdwSource implements TrafficSource
     }
 
     /**
-     * Haalt het bestand van NDW op en maakt er een lijst meldingen van.
-     *
-     * Zo werkt het: (1) bestand downloaden (2 nieuwe pogingen), (2) uitpakken als het gzip is, (3) als XML inlezen,
-     * (4) elk situationRecord door parse() halen. Gaat er iets mis, dan volgt een fout en blijven de oude meldingen
-     * in de database staan.
-     * Gebruikt door: TrafficImportService::import.
+     * Stappen: downloaden → uitpakken → XML lezen → elk record door parse().
+     * Gaat er iets mis, dan volgt een fout en blijven de oude meldingen staan.
      */
     public function fetch(): array
     {
@@ -91,11 +86,7 @@ class NdwSource implements TrafficSource
     }
 
     /**
-     * Zet één XML-record om naar één melding van ons, of null als het geen hinder voor de koerier is.
-     *
-     * Zo werkt het: bepaalt het soort (ongeval, file, afsluiting, enz.), slaat langlopende werkzaamheden over,
-     * zoekt de coördinaten en bouwt de omschrijving.
-     * Gebruikt door: fetch().
+     * Zet één XML-record om naar een melding, of null als het geen hinder voor de koerier is.
      *
      * @return array{external_id: string, type: string, road: null, description: string, latitude: ?float, longitude: ?float, valid_from: ?Carbon, valid_until: ?Carbon}|null
      */
@@ -140,8 +131,7 @@ class NdwSource implements TrafficSource
     }
 
     /**
-     * "File, ca. 3 min vertraging (Incident op aansluitende weg)": de soort, de vertraging en wat de bron er zelf bij zet.
-     * Gebruikt door: parse(). De tekst wordt op 500 tekens afgekapt.
+     * Bouwt de tekst, bijvoorbeeld "File, ca. 3 min vertraging (toelichting van NDW)", maximaal 500 tekens.
      */
     private function description(string $label, SimpleXMLElement $record): string
     {
@@ -159,8 +149,7 @@ class NdwSource implements TrafficSource
     }
 
     /**
-     * Het eerste punt van de melding: een punt met coördinaten, of het begin van een lijn ("breedte lengte breedte lengte ...").
-     * Gebruikt door: parse(); de coördinaten bepalen later de provincie.
+     * Het eerste punt van de melding (of het begin van een lijn); hiermee wordt later de provincie bepaald.
      *
      * @return array{?float, ?float}
      */
@@ -176,7 +165,7 @@ class NdwSource implements TrafficSource
     }
 
     /**
-     * Leest een begin- of eindtijd uit het record en zet die om naar onze tijdzone. Gebruikt door: parse().
+     * Leest een begin- of eindtijd en zet die om naar onze tijdzone.
      */
     private function time(SimpleXMLElement $record, string $field): ?Carbon
     {
@@ -186,8 +175,7 @@ class NdwSource implements TrafficSource
     }
 
     /**
-     * Hulpfunctie: de tekst op een plek in het XML-record (XPath), of null als die er niet is of leeg is.
-     * Gebruikt door: parse(), description(), coordinates() en time().
+     * De tekst op een plek in de XML, of null als die leeg is of ontbreekt.
      */
     private function text(SimpleXMLElement $record, string $query): ?string
     {
@@ -197,8 +185,7 @@ class NdwSource implements TrafficSource
     }
 
     /**
-     * Hulpfunctie: een XPath-zoekopdracht met onze namen (sit, com, loc) voor de DATEX-namespaces.
-     * Gebruikt door: fetch() en text().
+     * Zoekt in de XML, met de namespaces van DATEX II geregistreerd.
      *
      * @return list<SimpleXMLElement>
      */

@@ -16,16 +16,14 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * De bezorglijst van de koerier met adresdetail, volgorde en locatie (S-15, S-16, S-17, UC-24 t/m UC-26 en UC-33).
- * Het rekenwerk zit in DeliveryRoundService; deze controller koppelt de schermen eraan.
+ * Bezorglijst, adresdetail, volgorde en locatie van de koerier. De logica zit in DeliveryRoundService.
  */
 class DeliveryRoundController extends Controller
 {
     public function __construct(private DeliveryRoundService $rounds) {}
 
     /**
-     * De bezorglijst van vandaag. Openen start de ronde en zet nieuwe pakketten voor het rayon in de lijst.
-     * Gebruikt door: route GET /koerier (courier.index), view courier/index.
+     * Bezorglijst van vandaag; openen start de ronde. Route: GET /koerier.
      */
     public function index(Request $request): View
     {
@@ -41,8 +39,7 @@ class DeliveryRoundController extends Controller
     }
 
     /**
-     * Het adres en de details van één stop. De route zorgt dat een koerier alleen zijn eigen stops kan openen.
-     * Gebruikt door: route GET /koerier/stops/{stop} (courier.stops.show), view courier/show.
+     * Details van een stop; alleen eigen stops. Route: GET /koerier/stops/{stop}.
      */
     public function show(DeliveryStop $stop): View
     {
@@ -57,8 +54,7 @@ class DeliveryRoundController extends Controller
     }
 
     /**
-     * Het scherm waar de koerier de volgorde van de open stops aanpast.
-     * Gebruikt door: route GET /koerier/volgorde (courier.order), view courier/order.
+     * Scherm om de volgorde aan te passen. Route: GET /koerier/volgorde.
      */
     public function order(Request $request): View
     {
@@ -71,8 +67,7 @@ class DeliveryRoundController extends Controller
     }
 
     /**
-     * Slaat de nieuwe volgorde op. Klopt de lijst niet meer (bijvoorbeeld een stop is net afgerond), dan volgt een melding.
-     * Gebruikt door: route PUT /koerier/volgorde (courier.order.update).
+     * Slaat de volgorde op. Route: PUT /koerier/volgorde.
      */
     public function updateOrder(UpdateStopOrderRequest $request): RedirectResponse
     {
@@ -86,8 +81,7 @@ class DeliveryRoundController extends Controller
     }
 
     /**
-     * De telefoon geeft zijn positie door zolang de pagina openstaat; na "Ronde afronden" wordt dit genegeerd.
-     * Gebruikt door: route POST /koerier/locatie (courier.location), aangeroepen door de JavaScript op de bezorglijst.
+     * Ontvangt de positie van de telefoon (courier-location.js). Route: POST /koerier/locatie.
      */
     public function updateLocation(UpdateCourierLocationRequest $request): Response
     {
@@ -97,8 +91,7 @@ class DeliveryRoundController extends Controller
     }
 
     /**
-     * Sluit de ronde van vandaag af en stopt het delen van de locatie.
-     * Gebruikt door: route POST /koerier/afronden (courier.finish), knop "Ronde afronden".
+     * Rondt de ronde af en stopt het delen van de locatie. Route: POST /koerier/afronden.
      */
     public function finish(Request $request): RedirectResponse
     {
@@ -108,8 +101,7 @@ class DeliveryRoundController extends Controller
     }
 
     /**
-     * Heropent de afgesloten ronde, zodat nieuwe pakketten weer in de lijst komen.
-     * Gebruikt door: route POST /koerier/hervatten (courier.resume), knop "Ronde hervatten".
+     * Heropent de ronde. Route: POST /koerier/hervatten.
      */
     public function resume(Request $request): RedirectResponse
     {
@@ -119,8 +111,7 @@ class DeliveryRoundController extends Controller
     }
 
     /**
-     * De ronde van vandaag van de ingelogde koerier; is er geen, dan volgt een 404.
-     * Gebruikt door: updateOrder(), updateLocation(), finish() en resume().
+     * De ronde van vandaag, anders een 404.
      */
     private function currentRound(Request $request): DeliveryRound
     {

@@ -8,10 +8,10 @@ use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
 
 /**
- * Tweestapsverificatie met TOTP (RFC 6238) en eenmalige herstelcodes (TO 2.1).
- * De codeberekening doet de bibliotheek pragmarx/google2fa.
+ * 2FA met een code uit een authenticator-app (TOTP) en eenmalige herstelcodes (TO 2.1),
+ * met de bibliotheek pragmarx/google2fa.
  *
- * Gebruikt door: Auth\TwoFactorController (het scherm /2fa, bij elke login).
+ * Gebruikt door: Auth\TwoFactorController.
  */
 class TwoFactorService
 {
@@ -20,11 +20,8 @@ class TwoFactorService
     public function __construct(private Google2FA $google2fa) {}
 
     /**
-     * Klopt de code van de app nu, en is hij nog niet eerder gebruikt? Alleen de code van dit moment (30 seconden)
-     * telt; een oude of al gebruikte code wordt geweigerd (TC-01.5).
-     * Zo werkt het: de bibliotheek geeft de 30-secondenstap van de code terug, en die moet nieuwer zijn dan de
-     * laatste stap die voor deze gebruiker is gebruikt. Die stap wordt dan onthouden.
-     * Gebruikt door: attempt().
+     * Alleen de code van dit moment (30 seconden) telt, en maar één keer (TC-01.5): de tijdstap moet nieuwer zijn
+     * dan de laatst gebruikte.
      */
     public function verify(User $user, string $code): bool
     {
@@ -40,8 +37,7 @@ class TwoFactorService
     }
 
     /**
-     * De link waarmee een telefoon de authenticator-app opent (staat ook in de QR-code).
-     * Gebruikt door: Auth\TwoFactorController::show, bij het koppelen van de authenticator-app.
+     * De link om de authenticator-app te openen (staat ook in de QR-code).
      */
     public function otpauthUri(User $user): string
     {
@@ -49,11 +45,8 @@ class TwoFactorService
     }
 
     /**
-     * Begint het koppelen: maakt een sleutel als de gebruiker er nog geen heeft en geeft nieuwe herstelcodes.
-     * De herstelcodes zijn alleen nu leesbaar; in de database staan ze als hash.
-     *
-     * Zo werkt het: maakt een geheime sleutel (32 tekens) en 8 herstelcodes van het type "abcde-fghij".
-     * Gebruikt door: Auth\TwoFactorController::show, de eerste keer dat de gebruiker inlogt.
+     * Begint het koppelen: geheime sleutel (als die er nog niet is) en 8 nieuwe herstelcodes.
+     * De codes zijn alleen nu leesbaar; in de database staat een hash.
      *
      * @return list<string>
      */
@@ -77,12 +70,8 @@ class TwoFactorService
     }
 
     /**
-     * Controleert de code bij het inloggen. Bij het eerste gebruik bevestigt een juiste code de koppeling;
-     * daarna kan ook een herstelcode, die dan niet meer geldt.
-     *
-     * Zo werkt het: zonder bevestigde koppeling telt alleen de code uit de app en wordt de koppeling bevestigd; met
-     * koppeling mag het de code uit de app of een herstelcode zijn.
-     * Gebruikt door: Auth\TwoFactorController::store.
+     * Controleert de code bij het inloggen. Nog niet gekoppeld: alleen de app-code, die de koppeling bevestigt.
+     * Wel gekoppeld: app-code of herstelcode.
      */
     public function attempt(User $user, string $code): bool
     {
@@ -104,8 +93,7 @@ class TwoFactorService
     }
 
     /**
-     * Controleert een herstelcode en markeert die als gebruikt, zodat hij maar één keer werkt.
-     * Gebruikt door: attempt().
+     * Een herstelcode werkt maar één keer.
      */
     private function useRecoveryCode(User $user, string $code): bool
     {

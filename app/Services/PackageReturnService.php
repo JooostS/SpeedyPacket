@@ -11,22 +11,17 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Een retour aanmelden (UC-15 en UC-16): de termijn van 30 dagen controleren, de kosten vastleggen
- * en de status op "Retour aangemeld" zetten.
+ * Een retour aanmelden (UC-15, UC-16).
  *
- * Gebruikt door: PackageReturnController (de schermen "Retour aanmelden" en "Retourbon" van de ontvanger).
+ * Gebruikt door: PackageReturnController.
  */
 class PackageReturnService
 {
     public function __construct(private StatusService $statusService) {}
 
     /**
-     * Meldt een retour aan voor een afgeleverd pakket.
-     *
-     * Zo werkt het: (1) pakket vergrendelen, (2) er mag nog geen retour zijn, (3) het pakket moet afgeleverd zijn en de
-     * termijn van 30 dagen mag niet voorbij zijn, (4) de retour opslaan met een eigen QR-token voor de retourbon en de
-     * kosten (bij "niet gewild" voor de klant), (5) de status op "Retour aangemeld" zetten.
-     * Gebruikt door: PackageReturnController::store.
+     * Stappen: pakket vergrendelen → nog geen retour? → afgeleverd en binnen 30 dagen? →
+     * retour opslaan met eigen QR-token en kosten → status "Retour aangemeld".
      *
      * @throws ValidationException als er al een retour is, het pakket niet is afgeleverd of de termijn voorbij is
      * @throws StatusTransitionNotAllowed als de statusovergang niet mag
@@ -69,8 +64,7 @@ class PackageReturnService
     }
 
     /**
-     * Een unieke token voor de QR-code op de retourbon, zodat het DC de retour kan scannen.
-     * Gebruikt door: create().
+     * Unieke token voor de QR-code op de retourbon, zodat het DC de retour kan scannen.
      */
     private function newQrToken(): string
     {

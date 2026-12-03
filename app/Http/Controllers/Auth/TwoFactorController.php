@@ -11,16 +11,14 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * Het scherm waar de gebruiker na het inloggen zijn 2FA-code invult (of voor het eerst koppelt).
- * Zolang dit niet is gelukt, sturen alle andere pagina's de gebruiker hierheen (middleware EnsureTwoFactorPassed).
+ * Het 2FA-scherm na het inloggen. Zonder geslaagde 2FA is geen andere pagina bereikbaar.
  */
 class TwoFactorController extends Controller
 {
     public function __construct(private TwoFactorService $twoFactor) {}
 
     /**
-     * Eerste keer: toon de sleutel en de herstelcodes om te koppelen. Daarna: vraag om de code.
-     * Gebruikt door: route GET /2fa (two-factor), view auth/two-factor; na het inloggen en registreren.
+     * Eerste keer: sleutel en herstelcodes om te koppelen. Daarna: alleen de code vragen. Route: GET /2fa.
      */
     public function show(Request $request): View|RedirectResponse
     {
@@ -34,18 +32,23 @@ class TwoFactorController extends Controller
             return view('auth.two-factor');
         }
 
-        $recoveryCodes = $this->twoFactor->startSetup($user);
+        // De codes blijven versleuteld in de sessie tot de koppeling is bevestigd, anders maakt elke herlaad
+        // (ook na een typfout) nieuwe codes. De sleutel bevat het gebruikers-id: een ander ziet ze niet.
+        $key = "recovery_codes.{$user->id}";
+
+        if (! $request->session()->has($key)) {
+            $request->session()->put($key, encrypt($this->twoFactor->startSetup($user)));
+        }
 
         return view('auth.two-factor', [
-            'recoveryCodes' => $recoveryCodes,
+            'recoveryCodes' => decrypt($request->session()->get($key)),
             'secret' => $user->two_factor_secret,
             'otpauthUri' => $this->twoFactor->otpauthUri($user),
         ]);
     }
 
     /**
-     * Controleert de ingevulde code. Is hij goed, dan onthoudt de sessie dat de 2FA is gelukt (two_factor_passed).
-     * Gebruikt door: route POST /2fa (two-factor.store); maximaal 5 pogingen per minuut.
+     * Controleert de code en zet two_factor_passed in de sessie. Route: POST /2fa (max. 5 per minuut).
      */
     public function store(TwoFactorRequest $request): RedirectResponse
     {
@@ -53,6 +56,7 @@ class TwoFactorController extends Controller
             throw ValidationException::withMessages(['code' => 'Deze code is onjuist of verlopen.']);
         }
 
+        $request->session()->forget('recovery_codes');
         $request->session()->put('two_factor_passed', true);
 
         return redirect()->intended(route('start'));

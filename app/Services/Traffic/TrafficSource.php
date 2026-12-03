@@ -5,10 +5,8 @@ namespace App\Services\Traffic;
 use Illuminate\Support\Carbon;
 
 /**
- * Een bron van verkeersmeldingen (TO 6.2). Een nieuwe bron, zoals ANWB, vraagt alleen een nieuwe klasse.
- *
- * Nu is er één bron: NdwSource. In AppServiceProvider staat welke klasse bij deze interface hoort.
- * Gebruikt door: TrafficImportService, die alleen deze twee functies nodig heeft.
+ * Een bron van verkeersmeldingen (TO 6.2). Nu alleen NdwSource (gekoppeld in AppServiceProvider);
+ * een andere bron vraagt alleen een nieuwe klasse.
  */
 interface TrafficSource
 {

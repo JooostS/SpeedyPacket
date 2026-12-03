@@ -13,8 +13,7 @@ use Illuminate\Support\Facades\Auth;
 class RegisterController extends Controller
 {
     /**
-     * Maakt een nieuw account (verzender of ontvanger), logt de gebruiker in en stuurt door naar de 2FA-koppeling.
-     * Gebruikt door: route POST /registreren (register.store), het registratieformulier.
+     * Maakt een verzender of ontvanger aan, logt in en gaat naar de 2FA. Route: POST /registreren.
      */
     public function store(RegisterRequest $request): RedirectResponse
     {

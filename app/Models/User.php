@@ -74,8 +74,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Heeft de gebruiker een van deze rollen? Bijvoorbeeld hasRole(Role::SENDER, Role::ADMIN).
-     * Gebruikt door: de middleware EnsureUserHasRole, PackagePolicy, StartPageService, StatusService en de views.
+     * Heeft de gebruiker een van deze rollen?
      */
     public function hasRole(string ...$roles): bool
     {
@@ -83,8 +82,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Is de 2FA gekoppeld en bevestigd met een eerste code?
-     * Gebruikt door: TwoFactorController (koppelen of alleen een code vragen) en TwoFactorService::attempt.
+     * Is de 2FA gekoppeld en bevestigd?
      */
     public function hasTwoFactor(): bool
     {
@@ -92,8 +90,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Gebruikers worden gedeactiveerd, nooit verwijderd (TO 4.1).
-     * Gebruikt door: UserService::deactivate. Inloggen is daarna niet meer mogelijk (LoginRequest controleert is_active).
+     * Gebruikers worden nooit verwijderd, alleen op niet-actief gezet (TO 4.1); inloggen kan dan niet meer.
      */
     public function deactivate(): void
     {
@@ -102,7 +99,6 @@ class User extends Authenticatable
 
     /**
      * Is dit de enige actieve beheerder? Die mag niet gedeactiveerd worden.
-     * Gebruikt door: UserService::deactivate.
      */
     public function isLastAdmin(): bool
     {
