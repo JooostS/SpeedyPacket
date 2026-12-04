@@ -99,7 +99,7 @@ it('lets the DC find a package by scanning the return slip', function () {
         ->and(Package::findByCode($package->qr_token)?->is($package))->toBeTrue();
 
     $this->actingAs($dc)->withSession(['two_factor_passed' => true])
-        ->post('/scan', ['code' => 'x4Li4Zk8SyHTAVti5qlr2nxL5M8XqMSf'])
+        ->post('/scan', ['code' => 'x4Li4Zk8SyHTAVti5qlr2nxL5M8XqMSf', 'status' => 'return_received_at_dc'])
         ->assertRedirect(route('scan'));
 
     // de scan van de retourbon zet het pakket door naar "Retour ontvangen in DC"
@@ -115,8 +115,6 @@ it('offers the camera on every field where a code is scanned', function (string 
     'DC employee scans' => [Role::DC_EMPLOYEE, '/scan'],
     'coordinator scans' => [Role::DC_COORDINATOR, '/scan'],
     'courier scans' => [Role::COURIER, '/scan'],
-    'DC employee types' => [Role::DC_EMPLOYEE, '/handmatig'],
-    'coordinator types' => [Role::DC_COORDINATOR, '/handmatig'],
 ]);
 
 it('offers the camera when a courier scans at delivery and at not at home', function (string $route) {

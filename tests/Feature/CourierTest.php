@@ -418,7 +418,7 @@ it('lets the courier pick up a package at the sender by scanning', function () {
     $courier = signInAsCourier();
     $package = Package::factory()->withStatus('sender_ready')->create();
 
-    $this->post('/scan', ['code' => $package->package_number])->assertRedirect('/scan');
+    $this->post('/scan', ['code' => $package->qr_token, 'status' => 'picked_up_at_sender'])->assertRedirect('/scan');
 
     $log = $package->refresh()->statusLogs()->latest('id')->first();
 
@@ -454,7 +454,7 @@ it('keeps the dc screens closed for the courier', function (string $url) {
     signInAsCourier();
 
     $this->get($url)->assertForbidden();
-})->with(['/handmatig', '/dc/pakketten']);
+})->with(['/dc/pakketten']);
 
 it('resumes a finished round and picks up new packages again', function () {
     signInAsCourier();

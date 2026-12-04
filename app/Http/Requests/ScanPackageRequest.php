@@ -23,6 +23,14 @@ class ScanPackageRequest extends FormRequest
         return preg_match('/^sp-\d+$/i', $code) ? strtoupper($code) : $code;
     }
 
+    /**
+     * Op het scanscherm niet terug naar het vorige pakket: de knop daarvan hoort niet bij een foute nieuwe code.
+     */
+    protected function getRedirectUrl(): string
+    {
+        return $this->routeIs('scan.store') ? route('scan') : parent::getRedirectUrl();
+    }
+
     protected function prepareForValidation(): void
     {
         $this->merge(['code' => self::normalize((string) $this->input('code'))]);

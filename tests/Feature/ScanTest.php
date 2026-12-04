@@ -49,7 +49,7 @@ it('scans a package that arrives at the dc, logs it as a scan and assigns rayon 
     $employee = signInAsDc();
     $package = utrechtPackageAt('picked_up_at_sender');
 
-    $this->post('/scan', ['code' => $package->package_number])->assertRedirect('/scan');
+    $this->post('/scan', ['code' => $package->qr_token, 'status' => 'delivered_to_dc'])->assertRedirect('/scan');
 
     $package->refresh();
     $log = $package->statusLogs()->latest('id')->first();
@@ -71,8 +71,8 @@ it('finds a package by its qr token and by a lowercase package number', function
     $byToken = utrechtPackageAt('picked_up_at_sender');
     $byNumber = utrechtPackageAt('picked_up_at_sender');
 
-    $this->post('/scan', ['code' => $byToken->qr_token])->assertSessionHasNoErrors();
-    $this->post('/scan', ['code' => strtolower($byNumber->package_number)])->assertSessionHasNoErrors();
+    $this->post('/scan', ['code' => $byToken->qr_token, 'status' => 'delivered_to_dc'])->assertSessionHasNoErrors();
+    $this->post('/scan', ['code' => strtolower($byNumber->package_number), 'status' => 'delivered_to_dc'])->assertSessionHasNoErrors();
 
     expect($byToken->refresh()->status->code)->toBe('delivered_to_dc')
         ->and($byNumber->refresh()->status->code)->toBe('delivered_to_dc');
@@ -83,7 +83,7 @@ it('moves a package on one step per scan', function () {
     $package = utrechtPackageAt('delivered_to_dc');
 
     foreach (['registered_at_dc', 'sorting_at_dc', 'ready_at_dc'] as $expected) {
-        $this->post('/scan', ['code' => $package->package_number]);
+        $this->post('/scan', ['code' => $package->package_number, 'status' => $expected]);
 
         expect($package->refresh()->status->code)->toBe($expected);
     }
@@ -120,8 +120,8 @@ it('gives each package its own spot and takes the next free one', function () {
     $first = utrechtPackageAt('picked_up_at_sender');
     $second = utrechtPackageAt('picked_up_at_sender');
 
-    $this->post('/scan', ['code' => $first->package_number]);
-    $this->post('/scan', ['code' => $second->package_number]);
+    $this->post('/scan', ['code' => $first->package_number, 'status' => 'delivered_to_dc']);
+    $this->post('/scan', ['code' => $second->package_number, 'status' => 'delivered_to_dc']);
 
     expect($first->refresh()->storageLocation->label)->toBe('UT-01')
         ->and($second->refresh()->storageLocation->label)->toBe('UT-02');
@@ -135,7 +135,7 @@ it('refuses the scan when the province has no free spot left', function () {
     );
     $package = utrechtPackageAt('picked_up_at_sender');
 
-    $this->post('/scan', ['code' => $package->package_number])
+    $this->post('/scan', ['code' => $package->package_number, 'status' => 'delivered_to_dc'])
         ->assertSessionHasErrors(['code' => 'Er is geen vrije opslagplek in Utrecht.']);
 
     expect($package->refresh()->status->code)->toBe('picked_up_at_sender')
@@ -147,7 +147,7 @@ it('lets the coordinator scan as well', function () {
     signInAsDc(Role::DC_COORDINATOR);
     $package = utrechtPackageAt('delivered_to_dc');
 
-    $this->post('/scan', ['code' => $package->package_number])->assertSessionHasNoErrors();
+    $this->post('/scan', ['code' => $package->package_number, 'status' => 'registered_at_dc'])->assertSessionHasNoErrors();
 
     expect($package->refresh()->status->code)->toBe('registered_at_dc');
 });
@@ -166,59 +166,67 @@ it('keeps the scan screens closed for guests, users without 2FA and other roles'
 })->with([
     'scan screen' => ['get', '/scan'],
     'scan' => ['post', '/scan'],
-    'manual screen' => ['get', '/handmatig'],
-    'manual save' => ['post', '/handmatig'],
 ]);
 
-it('looks up a package by hand and offers the allowed next status', function () {
+it('looks up a typed package number and offers the allowed next step', function () {
     signInAsDc();
     $package = utrechtPackageAt('delivered_to_dc');
 
-    $this->get('/handmatig?code='.$package->package_number)
-        ->assertOk()
+    $this->followingRedirects()->post('/scan', ['code' => $package->package_number])
         ->assertSee($package->package_number)
         ->assertSee('Utrecht')
-        ->assertSee('<option value="registered_at_dc"', false);
+        ->assertSee('name="status" value="registered_at_dc"', false);
 });
 
-it('says unknown package when the manual lookup finds nothing', function () {
-    signInAsDc();
-
-    $this->get('/handmatig?code=SP-999999')->assertSee('Onbekend pakket.');
-    $this->get('/handmatig?code=%27%3B%20DROP')->assertSee('Onbekend pakket.');
-    $this->get('/handmatig')->assertOk()->assertDontSee('Onbekend pakket.');
-});
-
-it('saves a manual status and logs it as manual', function () {
+it('logs a typed package number as manual', function () {
     $employee = signInAsDc();
     $package = utrechtPackageAt('delivered_to_dc');
 
-    $this->post('/handmatig', ['code' => $package->package_number, 'status' => 'registered_at_dc'])
-        ->assertRedirect(route('manual', ['code' => $package->package_number]));
+    $this->post('/scan', ['code' => $package->package_number, 'status' => 'registered_at_dc'])->assertRedirect('/scan');
 
     $log = $package->refresh()->statusLogs()->latest('id')->first();
 
-    expect($package->status->code)->toBe('registered_at_dc')
-        ->and($log->method)->toBe('manual')
+    expect($log->method)->toBe('manual')
         ->and($log->user_id)->toBe($employee->id);
 
-    $this->get(route('manual', ['code' => $package->package_number]))->assertSee('Status vastgelegd');
+    // alleen het resultaat, niet nog eens de pakketkaart
+    $this->get('/scan')->assertSee('herkend')->assertDontSee('Huidige status');
 });
 
-it('refuses a manual status that is not the next step', function () {
+it('refuses a status that is not a next step', function () {
     signInAsDc();
     $package = utrechtPackageAt('delivered_to_dc');
 
-    $this->post('/handmatig', ['code' => $package->package_number, 'status' => 'ready_at_dc'])
+    $this->post('/scan', ['code' => $package->package_number, 'status' => 'ready_at_dc'])
         ->assertSessionHasErrors('code');
 
     expect($package->refresh()->status->code)->toBe('delivered_to_dc');
 });
 
-it('offers no manual step when nothing is allowed for the user', function () {
+it('shows a package without a next step with the reason and no button', function () {
     signInAsDc();
     $package = utrechtPackageAt('sender_ready');
 
-    $this->get('/handmatig?code='.$package->package_number)
-        ->assertSee('Voor dit pakket is geen vervolgstap mogelijk voor u.');
+    $this->followingRedirects()->post('/scan', ['code' => $package->package_number])
+        ->assertSee('Geen vervolgstap voor u')
+        ->assertSee($package->package_number)
+        ->assertDontSee('name="status"', false);
+});
+
+it('only shows the package on a scan and changes the status when the button is clicked once', function () {
+    signInAsDc();
+    $package = utrechtPackageAt('delivered_to_dc');
+
+    $this->post('/scan', ['code' => $package->qr_token])->assertRedirect(route('scan', ['code' => $package->qr_token]));
+    $this->get(route('scan', ['code' => $package->qr_token]))->assertSee($package->package_number)->assertSee('name="status" value="registered_at_dc"', false);
+
+    expect($package->refresh()->status->code)->toBe('delivered_to_dc')
+        ->and($package->statusLogs)->toHaveCount(0);
+
+    $confirm = ['code' => $package->package_number, 'status' => 'registered_at_dc'];
+    $this->post('/scan', $confirm)->assertSessionHasNoErrors();
+    // dubbele klik: niet nog een stap verder
+    $this->post('/scan', $confirm)->assertSessionHasErrors('code');
+
+    expect($package->refresh()->status->code)->toBe('registered_at_dc');
 });

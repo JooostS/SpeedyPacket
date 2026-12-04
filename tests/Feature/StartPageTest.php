@@ -123,7 +123,7 @@ it('shows the DC staff the counts, quick links and the occupied spots per rayon'
         ->assertOk()
         ->assertSeeInOrder(['Onderweg naar het DC', '1', 'In het DC', '1', 'Bij de provincies', '1', 'Retouren', '1'])
         ->assertSee('1 / 10')
-        ->assertSee('Scannen')->assertSee('Handmatig');
+        ->assertSee('Scannen')->assertDontSee('Handmatig');
 })->with([Role::DC_EMPLOYEE, Role::DC_COORDINATOR]);
 
 it('shows only the coordinator the performance section', function () {

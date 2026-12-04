@@ -1,7 +1,6 @@
 <x-layouts.app title="Start">
     <x-start-header :user="$user" intro="Wat er nu in het distributiecentrum en bij de rayons speelt.">
         <x-button :href="route('scan')">Scannen</x-button>
-        <x-button :href="route('manual')" variant="outline">Handmatig</x-button>
         <x-button :href="route('dc.packages.index')" variant="outline">Pakketten</x-button>
     </x-start-header>
 

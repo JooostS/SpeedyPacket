@@ -235,13 +235,13 @@ it('lets the dc process the return by scanning the slip, and the courier deliver
     $token = $package->refresh()->packageReturn->qr_token;
 
     $this->actingAs(User::factory()->withRole(Role::DC_EMPLOYEE)->create())->withSession(['two_factor_passed' => true]);
-    $this->post('/scan', ['code' => $token])->assertSessionHasNoErrors();
+    $this->post('/scan', ['code' => $token, 'status' => 'return_received_at_dc'])->assertSessionHasNoErrors();
     expect($package->refresh()->status->code)->toBe('return_received_at_dc');
 
-    $this->post('/scan', ['code' => $token])->assertSessionHasNoErrors();
+    $this->post('/scan', ['code' => $token, 'status' => 'return_sent_to_sender'])->assertSessionHasNoErrors();
     expect($package->refresh()->status->code)->toBe('return_sent_to_sender');
 
     $this->actingAs(User::factory()->withRole(Role::COURIER)->create())->withSession(['two_factor_passed' => true]);
-    $this->post('/scan', ['code' => $token])->assertSessionHasNoErrors();
+    $this->post('/scan', ['code' => $token, 'status' => 'return_delivered_to_sender'])->assertSessionHasNoErrors();
     expect($package->refresh()->status->code)->toBe('return_delivered_to_sender');
 });

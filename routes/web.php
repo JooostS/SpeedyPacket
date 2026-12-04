@@ -56,8 +56,6 @@ Route::middleware(['auth', 'two_factor', 'role:dc_employee,dc_coordinator,courie
 
 // DC-medewerker en DC-coördinator (S-12 t/m S-14); de beheerder mag overal bij
 Route::middleware(['auth', 'two_factor', 'role:dc_employee,dc_coordinator'])->group(function () {
-    Route::get('/handmatig', [ScanController::class, 'manual'])->name('manual');
-    Route::post('/handmatig', [ScanController::class, 'storeManual'])->name('manual.store');
     Route::get('/dc/pakketten', [DcPackageController::class, 'index'])->name('dc.packages.index');
     Route::get('/dc/pakketten/{package}', [DcPackageController::class, 'show'])->name('dc.packages.show');
 });

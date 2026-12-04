@@ -33,7 +33,6 @@
                     <x-nav-link :href="route('packages.labels')" :active="request()->routeIs('packages.labels')">Labels</x-nav-link>
                 @elseif ($twoFactorPassed && $user->hasRole(\App\Models\Role::DC_EMPLOYEE, \App\Models\Role::DC_COORDINATOR))
                     <x-nav-link :href="route('scan')" :active="request()->routeIs('scan')">Scannen</x-nav-link>
-                    <x-nav-link :href="route('manual')" :active="request()->routeIs('manual')">Handmatig</x-nav-link>
                     <x-nav-link :href="route('dc.packages.index')" :active="request()->routeIs('dc.packages.*')">Pakketten</x-nav-link>
                 @elseif ($twoFactorPassed && $user->hasRole(\App\Models\Role::ADMIN))
                     <x-nav-link :href="route('start')" :active="request()->routeIs('start')">Overzicht</x-nav-link>
