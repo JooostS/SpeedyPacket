@@ -318,3 +318,13 @@ it('shows the admin a Pakketten link and a way to change date and address (TC-05
     $this->get(route('dc.packages.edit', $package))->assertOk()->assertSee(route('my-packages.edit', $package));
     $this->get(route('my-packages.edit', $package))->assertOk();
 });
+
+it('filters packages on storage spot', function () {
+    $inSpot = Package::factory()->withStatus('ready_at_dc')->create(['storage_location_id' => spot('UT-02')->id]);
+    $elsewhere = Package::factory()->withStatus('ready_at_dc')->create(['storage_location_id' => spot('UT-03')->id]);
+
+    $this->actingAs(User::factory()->withRole(Role::ADMIN)->create())->withSession(['two_factor_passed' => true]);
+
+    $this->get(route('dc.packages.index', ['location' => spot('UT-02')->id]))
+        ->assertSee($inSpot->package_number)->assertDontSee($elsewhere->package_number);
+});

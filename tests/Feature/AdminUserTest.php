@@ -75,6 +75,18 @@ it('lists all users with their role, 2FA and status and filters on name and role
         ->assertSee('Kees Brink')->assertDontSee('Sanne Bakker');
 });
 
+it('filters users on 2FA and status', function () {
+    signInAsAdmin();
+    User::factory()->withRole(Role::SENDER)->create(['name' => 'Sanne Bakker'])
+        ->forceFill(['two_factor_confirmed_at' => now()])->save();
+    User::factory()->withRole(Role::COURIER)->create(['name' => 'Kees Brink', 'is_active' => false, 'two_factor_confirmed_at' => null]);
+
+    $this->get(route('admin.users.index', ['two_factor' => 'yes']))->assertSee('Sanne Bakker')->assertDontSee('Kees Brink');
+    $this->get(route('admin.users.index', ['two_factor' => 'no']))->assertSee('Kees Brink')->assertDontSee('Sanne Bakker');
+    $this->get(route('admin.users.index', ['status' => 'active']))->assertSee('Sanne Bakker')->assertDontSee('Kees Brink');
+    $this->get(route('admin.users.index', ['status' => 'inactive']))->assertSee('Kees Brink')->assertDontSee('Sanne Bakker');
+});
+
 it('creates an account with a temporary password that must be changed and mails the invitation', function () {
     Mail::fake();
     signInAsAdmin();
@@ -180,6 +192,17 @@ it('asks for confirmation, then deactivates and ends the sessions but keeps the 
         ->and(ChangeLog::firstWhere('field', 'is_active')->new_value)->toBe('gedeactiveerd');
 
     $this->get(route('admin.users.show', $user))->assertSee('Gedeactiveerd');
+});
+
+it('activates a deactivated user again and logs it', function () {
+    signInAsAdmin();
+    $user = User::factory()->withRole(Role::SENDER)->create(['is_active' => false]);
+
+    $this->get(route('admin.users.show', $user))->assertSee(route('admin.users.activate', $user));
+    $this->post(route('admin.users.activate', $user))->assertRedirect(route('admin.users.show', $user));
+
+    expect($user->fresh()->is_active)->toBeTrue()
+        ->and(ChangeLog::firstWhere('field', 'is_active')->new_value)->toBe('actief');
 });
 
 it('refuses to deactivate the last admin but not another admin', function () {

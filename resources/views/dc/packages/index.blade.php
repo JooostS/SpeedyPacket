@@ -5,12 +5,18 @@
     <h1 class="text-4xl font-bold text-rust-brown">Pakketten in het DC</h1>
     <p class="mt-2">Sorteer per rayon (provincie). De opslagplek volgt uit de provincie.</p>
 
-    <form method="GET" action="{{ route('dc.packages.index') }}" class="mt-8 grid gap-4 md:grid-cols-[2fr_1fr_1fr_auto]">
+    <form method="GET" action="{{ route('dc.packages.index') }}" class="mt-8 grid gap-4 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]">
         <input type="search" name="q" value="{{ request('q') }}" placeholder="Zoek pakketnummer of plek…" aria-label="Zoeken" class="{{ $filterClasses }}">
         <select name="province" aria-label="Provincie" class="{{ $filterClasses }}">
             <option value="">Provincie: alle</option>
             @foreach ($provinces as $province)
                 <option value="{{ $province->id }}" @selected((int) request('province') === $province->id)>{{ $province->name }}</option>
+            @endforeach
+        </select>
+        <select name="location" aria-label="Plek" class="{{ $filterClasses }}">
+            <option value="">Plek: alle</option>
+            @foreach ($locations as $location)
+                <option value="{{ $location->id }}" @selected((int) request('location') === $location->id)>{{ $location->label }}</option>
             @endforeach
         </select>
         <select name="status" aria-label="Status" class="{{ $filterClasses }}">

@@ -189,6 +189,8 @@ class PackageSeeder extends Seeder
             foreach ($this->stepsBetween('return_registered', $target) as $status) {
                 $this->step($package, $status);
             }
+
+            $this->spreadLog($package);
         }
 
         // Retour te laat (40 dagen geleden afgeleverd) en bijna te laat (28 dagen, nog 2 dagen)
@@ -214,6 +216,7 @@ class PackageSeeder extends Seeder
             'manual',
             'Verkeerd gescand, het pakket was nog niet gesorteerd.',
         );
+        $this->spreadLog($corrected);
     }
 
     /**
@@ -259,6 +262,8 @@ class PackageSeeder extends Seeder
         if ($package->isDelivered()) {
             $this->backdate($package, now()->subDays($deliveredDaysAgo ?? (1 + $i % 10)));
         }
+
+        $this->spreadLog($package);
 
         return $package->refresh();
     }
@@ -381,6 +386,32 @@ class PackageSeeder extends Seeder
             $sortOrder === $handed || $target === 'not_home_back_to_collection_point' => today(),
             default => today()->subDays(1 + $i % 10),
         };
+    }
+
+    /**
+     * Zorgt dat er tussen elke stap in de geschiedenis een paar minuten zit. Werkt van nieuw naar oud, zodat er niets
+     * in de toekomst komt; stappen die al verder uit elkaar liggen blijven staan.
+     */
+    private function spreadLog(Package $package): void
+    {
+        $next = null;
+
+        foreach ($package->statusLogs()->get()->reverse() as $log) {
+            $moment = $log->created_at;
+            $latest = $next?->copy()->subMinutes(random_int(3, 9));
+
+            if ($latest && $moment->gt($latest)) {
+                $moment = $latest;
+                StatusLog::whereKey($log->id)->update(['created_at' => $moment, 'updated_at' => $moment]);
+            }
+
+            $next = $moment;
+        }
+
+        // het pakket is aangemeld bij de eerste statusregel
+        if ($next) {
+            Package::whereKey($package->id)->update(['created_at' => $next]);
+        }
     }
 
     /**

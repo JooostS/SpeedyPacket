@@ -9,6 +9,11 @@
             <x-button :href="route('admin.users.edit', $user)" variant="outline">Bewerken</x-button>
             @if ($user->is_active)
                 <x-button :href="route('admin.users.deactivate', $user)" variant="outline">Deactiveren</x-button>
+            @else
+                <form method="POST" action="{{ route('admin.users.activate', $user) }}">
+                    @csrf
+                    <x-button variant="outline">Activeren</x-button>
+                </form>
             @endif
         </div>
     </div>

@@ -111,6 +111,7 @@ Route::middleware(['auth', 'two_factor', 'role:admin'])->prefix('beheer')->name(
     Route::post('/gebruikers/{user}/2fa-reset', [UserController::class, 'resetTwoFactor'])->name('users.two-factor-reset');
     Route::get('/gebruikers/{user}/deactiveren', [UserController::class, 'confirmDeactivate'])->name('users.deactivate');
     Route::post('/gebruikers/{user}/deactiveren', [UserController::class, 'deactivate'])->name('users.deactivate.store');
+    Route::post('/gebruikers/{user}/activeren', [UserController::class, 'activate'])->name('users.activate');
 
     Route::get('/prijsklassen', [PriceClassController::class, 'index'])->name('price-classes.index');
     Route::get('/prijsklassen/nieuw', [PriceClassController::class, 'create'])->name('price-classes.create');

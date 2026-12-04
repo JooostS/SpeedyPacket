@@ -22,7 +22,7 @@ class UserController extends Controller
     public function __construct(private UserService $users) {}
 
     /**
-     * Alle gebruikers, zoeken op naam of e-mail en filteren op rol. Route: GET /beheer/gebruikers.
+     * Alle gebruikers, zoeken op naam of e-mail en filteren op rol, 2FA en status. Route: GET /beheer/gebruikers.
      */
     public function index(Request $request): View
     {
@@ -32,6 +32,11 @@ class UserController extends Controller
                 fn ($query) => $query->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%")
             ))
             ->when($request->integer('role'), fn ($query, $roleId) => $query->where('role_id', $roleId))
+            // onbekende of lege waarden filteren niet
+            ->when($request->query('two_factor') === 'yes', fn ($query) => $query->whereNotNull('two_factor_confirmed_at'))
+            ->when($request->query('two_factor') === 'no', fn ($query) => $query->whereNull('two_factor_confirmed_at'))
+            ->when($request->query('status') === 'active', fn ($query) => $query->where('is_active', true))
+            ->when($request->query('status') === 'inactive', fn ($query) => $query->where('is_active', false))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString();
@@ -119,6 +124,16 @@ class UserController extends Controller
         $this->users->deactivate($user, $request->user());
 
         return redirect()->route('admin.users.show', $user)->with('flash', "{$user->name} is gedeactiveerd en kan niet meer inloggen.");
+    }
+
+    /**
+     * Activeert het account weer. Route: POST /beheer/gebruikers/{user}/activeren.
+     */
+    public function activate(Request $request, User $user): RedirectResponse
+    {
+        $this->users->activate($user, $request->user());
+
+        return redirect()->route('admin.users.show', $user)->with('flash', "{$user->name} is geactiveerd en kan weer inloggen.");
     }
 
     /**

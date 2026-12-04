@@ -118,6 +118,7 @@ it('shows the return slip with sender, receiver, package number, deadline, reaso
         ->assertSee('Havenweg 20')
         ->assertSee('3011 EF Rotterdam')
         ->assertSeeText('Afgeleverd op: '.now()->subDays(5)->format('d-m-Y'))
+        ->assertSeeText('Retour aangemeld op: '.now()->format('d-m-Y'))
         ->assertSeeText('Retour mogelijk t/m: '.now()->addDays(25)->format('d-m-Y').' (30 dagen)')
         ->assertSeeText('Reden: Wil pakket niet houden')
         ->assertSeeText('Retourkosten: voor rekening van de klant (€ '.number_format((float) $package->price, 2, ',', '.').')')

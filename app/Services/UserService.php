@@ -98,6 +98,18 @@ class UserService
     }
 
     /**
+     * Zet een gedeactiveerd account weer op actief. Wachtwoord en 2FA blijven zoals ze waren.
+     */
+    public function activate(User $user, User $actor): void
+    {
+        DB::transaction(function () use ($user, $actor) {
+            ChangeLog::record('user', $user, $actor, 'is_active', 'gedeactiveerd', 'actief');
+
+            $user->forceFill(['is_active' => true])->save();
+        });
+    }
+
+    /**
      * Logt de gebruiker overal uit: nieuw remember_token en sessies uit de database wissen.
      */
     private function endSessions(User $user): void

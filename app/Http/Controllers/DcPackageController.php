@@ -22,7 +22,7 @@ use Illuminate\View\View;
 class DcPackageController extends Controller
 {
     /**
-     * Zoeken op nummer of opslagplek, filteren op provincie en status (UC-21). Route: GET /dc/pakketten.
+     * Zoeken op nummer of opslagplek, filteren op provincie, plek en status (UC-21). Route: GET /dc/pakketten.
      */
     public function index(Request $request): View
     {
@@ -33,6 +33,7 @@ class DcPackageController extends Controller
                     ->orWhereHas('storageLocation', fn ($location) => $location->where('label', 'like', "%{$term}%"))
             ))
             ->when($request->integer('province'), fn ($query, $provinceId) => $query->where('province_id', $provinceId))
+            ->when($request->integer('location'), fn ($query, $locationId) => $query->where('storage_location_id', $locationId))
             ->when($request->integer('status'), fn ($query, $statusId) => $query->where('status_id', $statusId))
             ->latest('id')
             ->paginate(25)
@@ -41,6 +42,7 @@ class DcPackageController extends Controller
         return view('dc.packages.index', [
             'packages' => $packages,
             'provinces' => Province::orderBy('name')->get(),
+            'locations' => StorageLocation::orderBy('label')->get(),
             'statuses' => Status::orderBy('sort_order')->get(),
         ]);
     }

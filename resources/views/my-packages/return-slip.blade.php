@@ -42,6 +42,7 @@
             <div class="mt-8 grid grid-cols-[1fr_auto] items-end gap-6">
                 <div class="space-y-1">
                     <p><strong>Afgeleverd op:</strong> {{ $deliveredAt->format('d-m-Y') }}</p>
+                    <p><strong>Retour aangemeld op:</strong> {{ $return->created_at->format('d-m-Y') }}</p>
                     <p><strong>Retour mogelijk t/m:</strong> {{ $return->return_deadline->format('d-m-Y') }} ({{ \App\Models\PackageReturn::TERM_DAYS }} dagen)</p>
                     <p><strong>Reden:</strong> {{ $return->reasonLabel() }}@if ($return->remarks) – {{ $return->remarks }}@endif</p>
                     <p><strong>Retourkosten:</strong> {{ $return->costLabel() }}</p>
